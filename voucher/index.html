@@ -1680,11 +1680,14 @@ function fidQuantidade(t){
 // Número: vem depois da palavra "Voucher"; o "#" costuma virar H, $ ou sumir.
 function fidCodigo(t, digitos){
   const d = digitos || 5;
-  let m = t.match(new RegExp('Voucher[^\\d\\n]{0,6}((?<!\\d)\\d{'+d+'}(?!\\d))', 'i'));
-  if(m) return m[1];
-  const linhas = t.split(/\n/).filter(l=>l.trim()).slice(0,3).join(' ').replace(/\d{1,2}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4}/g, ' ');
-  m = linhas.match(new RegExp('(?<!\\d)\\d{'+d+'}(?!\\d)'));
-  return m ? m[0] : null;
+  // O "#" costuma ser lido como um dígito (ex.: "#27957" vira "427957"): com um dígito a mais, descarta o primeiro.
+  const pick = s => s.length === d ? s : (s.length === d+1 ? s.slice(1) : null);
+  const m = t.match(/Voucher[^\d\n]{0,6}(\d{3,8})(?!\d)/i);
+  if(m){ const c = pick(m[1]); if(c) return c; }
+  const linhas = t.split(/\n/).filter(l=>l.trim()).slice(0,3).join(' ').replace(/\d{1,2}[\/\.\-]\d{1,2}[\/\.\-]\d{2,4}/g, ' ').replace(/\d{1,2}:\d{2}/g, ' ');
+  const re = /(?<!\d)\d{5,6}(?!\d)/g; let x;
+  while((x = re.exec(linhas))){ const c = pick(x[0]); if(c) return c; }
+  return null;
 }
 function fidStatus(t){
   if(/Conc[eé]d\w*/i.test(t)) return 'Concedido';
