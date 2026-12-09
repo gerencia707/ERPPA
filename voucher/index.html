@@ -195,16 +195,16 @@
     <section class="view active" id="view-fechamento">
       <div class="view-header">
         <h2>Fechamento do Dia</h2>
-        <div class="desc">Sem lançamento manual — o scan conta os vouchers e você confere com o caixa do hotel. Voucher LGM e Voucher Fidelize são lidos, conferidos e salvos separadamente.</div>
-      </div>
-
-      <div class="card">
-        <h3>Data do fechamento</h3>
-        <input type="date" id="fechData" style="max-width:220px;">
-        <div class="config-note">A mesma data vale para o LGM e para o Fidelize.</div>
+        <div class="desc">Sem lançamento manual — o scan conta os vouchers e você confere com o caixa do hotel. Voucher LGM e Voucher Fidelize são lidos, conferidos e salvos separadamente, cada um com a sua data de fechamento.</div>
       </div>
 
       <div class="sec-titulo"><span>Voucher LGM</span></div>
+
+      <div class="card">
+        <h3>Data do fechamento — LGM</h3>
+        <input type="date" id="fechData" style="max-width:220px;">
+        <div class="config-note">Vale só para o fechamento do LGM. O Fidelize tem a própria data, logo abaixo.</div>
+      </div>
 
       <div class="card">
         <h3>1. Leitura do scan — LGM</h3>
@@ -252,6 +252,12 @@
       </div>
 
       <div class="sec-titulo fid"><span>Voucher Fidelize</span></div>
+
+      <div class="card">
+        <h3>Data do fechamento — Fidelize</h3>
+        <input type="date" id="fidData" style="max-width:220px;">
+        <div class="config-note">Vale só para o fechamento do Fidelize. Pode ser um dia diferente do LGM.</div>
+      </div>
 
       <div class="card">
         <h3>1. Leitura do scan — Fidelize</h3>
@@ -952,6 +958,7 @@ document.querySelectorAll('.sidebar nav button').forEach(btn=>{
 // FECHAMENTO DO DIA — OCR (contagem por tipo, sem número/código)
 // ============================================================
 document.getElementById('fechData').value = hoje();
+document.getElementById('fidData').value = hoje();
 let ultimoResultadoOcr = null; // {rodizio, fondue, naoIdentificados, totalPaginas, paginas:[...]}
 let codigosHistoricos = {}; // { codigo: 'YYYY-MM-DD' (data do fechamento em que já apareceu) }
 
@@ -1982,7 +1989,7 @@ document.getElementById('fidBtnSalvar').addEventListener('click', async ()=>{
   if(!ultimoResultadoFid){ showMsg('fidSalvarMsg', 'Rode a leitura do scan primeiro.', 'erro'); return; }
   if(!fidUltimaConf){ showMsg('fidSalvarMsg', 'Clique em "Conferir" antes de salvar.', 'erro'); return; }
   const r = ultimoResultadoFid;
-  const data = document.getElementById('fechData').value || hoje();
+  const data = document.getElementById('fidData').value || hoje();
   const vR = valorFid('rodizio'), vF = valorFid('rodizio_fondue');
   const registro = {
     data,
