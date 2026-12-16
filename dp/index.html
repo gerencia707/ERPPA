@@ -442,24 +442,33 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="page" id="page-ferias">
       <div class="sh">
         <div class="shl">
-          <div class="sw" style="max-width:240px"><span class="si">⌕</span><input type="text" id="fer-q" placeholder="Buscar colaborador..." oninput="renderFerias()"></div>
-          <select id="fer-filtro" style="width:175px" onchange="renderFerias()">
-            <option value="">Todos</option>
-            <option value="vencendo">Período aquisitivo vencendo</option>
+          <div class="sw" style="max-width:220px"><span class="si">⌕</span><input type="text" id="fer-q" placeholder="Buscar colaborador..." oninput="renderFerias()"></div>
+          <select id="fer-setor-f" style="width:150px" onchange="renderFerias()"><option value="">Todos os setores</option></select>
+          <select id="fer-filtro" style="width:230px" onchange="renderFerias()">
+            <option value="pendentes">Com férias a programar</option>
+            <option value="vencidas">Vencidas (prazo concessivo expirado)</option>
+            <option value="vencendo">Vencem em até 90 dias</option>
             <option value="programadas">Férias programadas</option>
             <option value="em_gozo">Em gozo</option>
+            <option value="em_dia">Em dia (nada pendente)</option>
+            <option value="sem_direito">Menos de 1 ano de casa</option>
+            <option value="todos">Todos</option>
           </select>
         </div>
-        <button class="btn btn-p" onclick="abrirFerias()">+ Programar férias</button>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-s" onclick="expFeriasCSV()">Exportar CSV</button>
+          <button class="btn btn-p" onclick="abrirFerias()">+ Programar férias</button>
+        </div>
       </div>
-      <div class="sg" id="fer-stats" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div class="sg" id="fer-stats" style="grid-template-columns:repeat(6,1fr)"></div>
+      <div id="fer-aviso" class="mb4"></div>
       <div class="card">
         <div class="card-hdr"><span class="card-title" id="fer-cnt">Controle de Férias</span></div>
         <div class="tw">
           <table>
             <thead><tr>
-              <th>Colaborador</th><th>Admissão</th><th>Período aquisitivo</th>
-              <th>Situação</th><th>Férias programadas</th><th>Dias</th><th>Ações</th>
+              <th>Colaborador</th><th>Admissão</th><th>Período em aberto</th>
+              <th>A programar</th><th>Situação</th><th>Férias lançadas</th><th>Ações</th>
             </tr></thead>
             <tbody id="fer-tb"></tbody>
           </table>
@@ -1163,15 +1172,23 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="mb">
       <input type="hidden" id="fer-id">
       <div class="fg">
-        <div class="fgr full"><label>Colaborador *</label><select id="fer-colab"><option value="">Selecione...</option></select></div>
-        <div class="fgr"><label>Início das férias *</label><input type="date" id="fer-ini"></div>
+        <div class="fgr full"><label>Colaborador *</label><select id="fer-colab" onchange="ferInfoColab()"><option value="">Selecione...</option></select></div>
+        <div class="fgr full" id="fer-info" style="display:none"><div class="tsm" id="fer-info-t" style="padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)"></div></div>
+        <div class="fgr"><label>Duração</label>
+          <select id="fer-dur" onchange="ferAutoFim()">
+            <option value="30">30 dias</option>
+            <option value="15">15 dias</option>
+            <option value="0">Outra (informar o fim)</option>
+          </select>
+        </div>
+        <div class="fgr"><label>Início das férias *</label><input type="date" id="fer-ini" onchange="ferAutoFim()"></div>
         <div class="fgr"><label>Fim das férias *</label><input type="date" id="fer-fim" onchange="calcDiasFerias()"></div>
         <div class="fgr"><label>Dias calculados</label><input type="text" id="fer-dias" readonly style="background:var(--surface2);color:var(--text2)"></div>
         <div class="fgr"><label>Status</label>
           <select id="fer-status">
             <option value="programada">Programada</option>
             <option value="em_gozo">Em gozo</option>
-            <option value="concluida">Concluída</option>
+            <option value="concluida">Concluída (já gozada)</option>
           </select>
         </div>
         <div class="fgr full"><label>Observações</label><input type="text" id="fer-obs" placeholder="Ex: Solicitado pela colaboradora..."></div>
@@ -1181,6 +1198,32 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
       <button class="btn btn-s" onclick="fMo('m-ferias')">Cancelar</button>
       <button class="btn btn-p" onclick="salvFerias()">Salvar</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAL FÉRIAS: REGISTRAR GOZADAS ANTES DO SISTEMA -->
+<div class="mo" id="m-fer-quit">
+  <div class="md" style="max-width:520px">
+    <div class="mh"><div class="mt">Registrar férias já gozadas</div><button class="mc" onclick="fMo('m-fer-quit')">✕</button></div>
+    <div class="mb">
+      <input type="hidden" id="fq-colab">
+      <div class="tsm tmut" id="fq-nome" style="margin-bottom:10px"></div>
+      <div class="fgr full"><label>Considerar como gozados todos os períodos aquisitivos até</label><select id="fq-ate"></select></div>
+      <div class="tsm tmut" style="margin-top:10px">Use para férias tiradas antes do sistema existir. Isso não cria datas de gozo: apenas marca os períodos como quitados. Pode ser desfeito em Histórico.</div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-s" onclick="fMo('m-fer-quit')">Cancelar</button>
+      <button class="btn btn-p" onclick="salvFerQuit()">Registrar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL FÉRIAS: HISTÓRICO -->
+<div class="mo" id="m-fer-hist">
+  <div class="md" style="max-width:640px">
+    <div class="mh"><div class="mt" id="fh-t">Histórico de férias</div><button class="mc" onclick="fMo('m-fer-hist')">✕</button></div>
+    <div class="mb" id="fh-corpo"></div>
+    <div class="mf"><button class="btn btn-s" onclick="fMo('m-fer-hist')">Fechar</button></div>
   </div>
 </div>
 
@@ -1905,6 +1948,13 @@ function renderDash(){
   colabs.filter(c=>c.aniv&&c.aniv.slice(5)===hj.slice(5)).forEach(c=>{
     alertas.push({tipo:'gr',ic:'🎂',at:`Aniversário hoje — ${esc(c.nome)}`,as:`${esc(c.cargo||'—')} · ${esc(c.setor||'—')}`});
   });
+  (function(){
+    const fd=ferDadosTodos();
+    const venc=fd.filter(function(d){ return d.ap.sit==='vencida'; });
+    const v90=fd.filter(function(d){ return d.ap.sit==='vencendo'; });
+    if(venc.length) alertas.push({tipo:'re',ic:'⚠',at:venc.length+' colaborador(es) com férias vencidas',as:nomesResumo(venc)+' — programar na aba Férias'});
+    if(v90.length) alertas.push({tipo:'or',ic:'⚠',at:v90.length+' colaborador(es) com férias vencendo em 90 dias',as:nomesResumo(v90)});
+  })();
   const testesAtivos=gTestes().filter(t=>t.status==='em_teste');
   const cfgTeste=gCfg();
   testesAtivos.forEach(t=>{
@@ -2660,148 +2710,281 @@ function atualizarStatusFeriasAutomatico(){
   });
 }
 
-function renderFerias(){
-  const setores = gSetores();
-  const setEl = document.getElementById('fer-setor-f');
-  if(!setEl) return;
-  if(setEl.options.length <= 1){
-    setores.forEach(function(s){
-      const o = document.createElement('option'); o.value = s; o.textContent = s; setEl.appendChild(o);
+/* ===== FÉRIAS: apuração por período aquisitivo / concessivo (CLT) ===== */
+// Direito: a cada 12 meses de casa nasce 1 período de 30 dias (aquisitivo).
+// O gozo deve ocorrer nos 12 meses seguintes (concessivo). Passado esse prazo
+// as férias estão "vencidas" (pagamento em dobro). Fracionamento aceito: 15 + 15.
+function _ferAddMes(ymd,n){
+  const p=ymd.split('-').map(Number);
+  const d=new Date(p[0],p[1]-1+n,p[2],12);
+  if(d.getDate()!==p[2]) d.setDate(0);
+  return ymdLocal(d);
+}
+function _ferDif(a,b){ return Math.round((new Date(b+'T12:00:00')-new Date(a+'T12:00:00'))/86400000); }
+function _ferEhBase(f){ return String(f.obs||'').indexOf('[QUITADO]')===0; }
+function _ferDiasReg(f){ return (f.ini&&f.fim&&f.fim>=f.ini) ? _ferDif(f.ini,f.fim)+1 : 0; }
+
+function ferApurar(c, todasFerias, hj){
+  const adm=c.adm;
+  const regs=todasFerias.filter(function(f){ return f.colabId===c.id; });
+  const base=regs.filter(_ferEhBase).reduce(function(m,f){ return (f.fim||'')>m?f.fim:m; },'');
+  const reais=regs.filter(function(f){ return !_ferEhBase(f); });
+  const invalidos=reais.filter(function(f){ return !f.ini||!f.fim||f.fim<f.ini; });
+  const validos=reais.filter(function(f){ return f.ini&&f.fim&&f.fim>=f.ini; }).sort(function(a,b){ return a.ini.localeCompare(b.ini); });
+
+  // meses completos de casa
+  let meses=0; while(_ferAddMes(adm,meses+1)<=hj) meses++;
+  const completos=Math.floor(meses/12);
+
+  // períodos aquisitivos já completos e ainda não quitados pelo histórico
+  const periodos=[];
+  for(let n=1;n<=completos;n++){
+    const adquirido=_ferAddMes(adm,12*n);
+    if(base && adquirido<=base) continue;
+    periodos.push({
+      n:n,
+      aqIni:_ferAddMes(adm,12*(n-1)),
+      aqFim:addDias(adquirido,-1),
+      limite:addDias(_ferAddMes(adm,12*(n+1)),-1),
+      dias:0, gozados:0, programados:0
     });
   }
-  const q = (document.getElementById('fer-q').value || '').toLowerCase();
-  const sf = setEl.value;
-  const filtro = document.getElementById('fer-filtro').value;
-  const colabs = gD('colabs').filter(function(c){ return c.status !== 'desligado' && c.adm; });
-  const todasFerias = gD('ferias');
-  const hj = hoje();
-  const cfg = gCfg();
-  const diasPadrao = cfg.ferDias || 15; // empresa usa 15 dias como padrão
-
-  // Calcular saldo de férias de cada colaborador (2,5 dias/mês)
-  const dados = colabs.map(function(c){
-    const admDate = new Date(c.adm + 'T12:00:00');
-    const mesesAdm = Math.max(0, Math.floor((new Date() - admDate) / (1000*60*60*24*30.44)));
-    // Saldo acumulado = 2,5 dias por mês trabalhado
-    const saldoBruto = mesesAdm * 2.5;
-    // Descontar férias já tiradas (concluídas)
-    const ferConcluidas = todasFerias.filter(function(f){
-      return f.colabId === c.id && f.status === 'concluida';
-    });
-    const diasTirados = ferConcluidas.reduce(function(s, f){
-      if(!f.ini || !f.fim) return s;
-      return s + Math.round((new Date(f.fim+'T12:00:00') - new Date(f.ini+'T12:00:00')) / 86400000);
-    }, 0);
-    const saldoAtual = Math.max(0, Math.round((saldoBruto - diasTirados) * 10) / 10);
-
-    // Status de férias ativas (baseado em datas reais)
-    const ferAtiva = todasFerias.filter(function(f){
-      return f.colabId === c.id && f.status !== 'concluida';
-    }).sort(function(a,b){ return (b.ini||'').localeCompare(a.ini||''); })[0];
-
-    // Auto-status por data
-    let statusAuto = ferAtiva ? ferAtiva.status : null;
-    if(ferAtiva && ferAtiva.ini && ferAtiva.fim){
-      if(hj >= ferAtiva.ini && hj <= ferAtiva.fim) statusAuto = 'em_gozo';
-      else if(hj > ferAtiva.fim) statusAuto = 'concluida';
-      else statusAuto = 'programada';
-      // Atualizar se mudou
-      if(statusAuto !== ferAtiva.status){
-        const F = gD('ferias');
-        const fi = F.findIndex(function(f){ return f.id === ferAtiva.id; });
-        if(fi > -1){ F[fi].status = statusAuto; sD('ferias', F); ferAtiva.status = statusAuto; }
-        if(statusAuto === 'concluida'){
-          // Atualizar status do colaborador de volta para ativo
-          const C = gD('colabs');
-          const ci = C.findIndex(function(x){ return x.id === c.id; });
-          if(ci > -1 && C[ci].status === 'ferias'){ C[ci].status = 'ativo'; sD('colabs', C); }
-        }
-        if(statusAuto === 'em_gozo'){
-          const C = gD('colabs');
-          const ci = C.findIndex(function(x){ return x.id === c.id; });
-          if(ci > -1 && C[ci].status === 'ativo'){ C[ci].status = 'ferias'; sD('colabs', C); }
-        }
-      }
+  // distribui os dias lançados, do período mais antigo para o mais novo
+  let pool=validos.map(function(f){ return {d:_ferDiasReg(f), conc:(f.status==='concluida'||(f.fim<hj))}; });
+  periodos.forEach(function(p){
+    while(p.dias<30 && pool.length){
+      const x=pool[0]; const t=Math.min(30-p.dias,x.d);
+      p.dias+=t; x.d-=t;
+      if(x.conc) p.gozados+=t; else p.programados+=t;
+      if(x.d<=0) pool.shift();
     }
-
-    // Alertas
-    const alerta = saldoAtual >= 30 ? 'critico' : saldoAtual >= 25 ? 'atencao' : null;
-    // Próximos a completar 1 ano (entre 10 e 12 meses)
-    const prox1ano = mesesAdm >= 10 && mesesAdm < 13 && !ferAtiva;
-
-    return {
-      ...c, mesesAdm, saldoAtual, saldoBruto, diasTirados,
-      ferAtiva, statusAuto, alerta, prox1ano
-    };
+    p.falta=30-p.dias;
   });
-
-  // Filtrar
-  let lista = dados;
-  if(q) lista = lista.filter(function(d){ return d.nome.toLowerCase().includes(q); });
-  if(sf) lista = lista.filter(function(d){ return d.setor === sf; });
-  if(filtro === 'vencendo') lista = lista.filter(function(d){ return d.alerta !== null; });
-  else if(filtro === 'programadas') lista = lista.filter(function(d){ return d.ferAtiva && d.statusAuto === 'programada'; });
-  else if(filtro === 'em_gozo') lista = lista.filter(function(d){ return d.statusAuto === 'em_gozo'; });
-  else if(filtro === 'prox_1ano') lista = lista.filter(function(d){ return d.prox1ano; });
-
-  // Stats
-  const criticos = dados.filter(function(d){ return d.alerta === 'critico'; }).length;
-  const atencao = dados.filter(function(d){ return d.alerta === 'atencao'; }).length;
-  const emGozo = dados.filter(function(d){ return d.statusAuto === 'em_gozo'; }).length;
-  const prox = dados.filter(function(d){ return d.prox1ano; }).length;
-
-  document.getElementById('fer-stats').innerHTML =
-    '<div class="sc re"><div class="sl">Saldo critico (30d+)</div><div class="sv">' + criticos + '</div><div class="ss">agendar urgente</div></div>' +
-    '<div class="sc or"><div class="sl">Alerta (25-29d)</div><div class="sv">' + atencao + '</div><div class="ss">planejar em breve</div></div>' +
-    '<div class="sc bl"><div class="sl">Em gozo agora</div><div class="sv">' + emGozo + '</div></div>' +
-    '<div class="sc gv"><div class="sl">Prox. 1 ano (sem ferias)</div><div class="sv">' + prox + '</div></div>';
-
-  document.getElementById('fer-cnt').textContent = 'Férias (' + lista.length + ')';
-
-  document.getElementById('fer-tb').innerHTML = lista.map(function(d){
-    const corSaldo = d.saldoAtual >= 30 ? 'b-re' : d.saldoAtual >= 25 ? 'b-or' : d.saldoAtual >= 15 ? 'b-bl' : 'b-gr';
-    const stMap = { programada:'b-bl', em_gozo:'b-gv', concluida:'b-gr' };
-    const stLbl = { programada:'Programada', em_gozo:'Em gozo', concluida:'Concluída' };
-    const ferStr = d.ferAtiva ?
-      fmD(d.ferAtiva.ini) + ' → ' + fmD(d.ferAtiva.fim) +
-      '<div class="tsm tmut">' + Math.round((new Date(d.ferAtiva.fim+'T12:00:00')-new Date(d.ferAtiva.ini+'T12:00:00'))/86400000) + ' dias</div>'
-      : '<span class="tsm tmut">Não programada</span>';
-    const alertaTag = d.alerta === 'critico' ?
-      '<div class="badge b-re" style="margin-top:4px">⚠ Urgente — 30d+</div>' :
-      d.alerta === 'atencao' ?
-      '<div class="badge b-or" style="margin-top:4px">Planejar em breve</div>' : '';
-    const prox1anoTag = d.prox1ano ?
-      '<div class="badge b-bl" style="margin-top:4px">Completando 1 ano</div>' : '';
-
-    return '<tr>' +
-      '<td><div class="nm">' + d.nome + '</div>' + alertaTag + prox1anoTag + '</td>' +
-      '<td><div>' + (d.cargo||'—') + '</div><div class="tsm tmut">' + (d.setor||'—') + '</div></td>' +
-      '<td class="fmono tsm">' + fmD(d.adm) + '<div class="tsm tmut">' + d.mesesAdm + ' meses</div></td>' +
-      '<td>' +
-        '<div style="display:flex;align-items:center;gap:8px">' +
-          '<div style="flex:1"><div class="pb"><div class="pf ' +
-            (d.saldoAtual >= 30 ? 'red' : d.saldoAtual >= 25 ? 'orange' : 'green') +
-            '" style="width:' + Math.min(100, Math.round((d.saldoAtual/30)*100)) + '%"></div></div></div>' +
-          '<span class="badge ' + corSaldo + '">' + d.saldoAtual + 'd</span>' +
-        '</div>' +
-        '<div class="tsm tmut">2,5d/mês · ' + d.mesesAdm + ' meses · ' + d.diasTirados + 'd usados</div>' +
-      '</td>' +
-      '<td>' + ferStr + '</td>' +
-      '<td>' + (d.statusAuto ? '<span class="badge ' + (stMap[d.statusAuto]||'b-gy') + '">' + (stLbl[d.statusAuto]||d.statusAuto) + '</span>' : '<span class="badge b-gy">—</span>') + '</td>' +
-      '<td><button class="btn btn-p btn-sm" onclick="abrirFerias(this.dataset.id)" data-id="' + d.id + '">+ Programar</button></td>' +
-    '</tr>';
-  }).join('') ||
-  '<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">Nenhum colaborador encontrado</td></tr>';
+  const abertos=periodos.filter(function(p){ return p.falta>0; });
+  const falta=abertos.reduce(function(s,p){ return s+p.falta; },0);
+  const maisAntigo=abertos[0]||null;
+  let sit='em_dia';
+  if(completos===0) sit='sem_direito';
+  if(maisAntigo){
+    const dl=_ferDif(hj,maisAntigo.limite);
+    sit = dl<0 ? 'vencida' : (dl<=90 ? 'vencendo' : 'a_programar');
+  }
+  // lançamentos futuros / em curso
+  const emGozo=validos.find(function(f){ return hj>=f.ini&&hj<=f.fim; })||null;
+  const futura=validos.filter(function(f){ return f.ini>hj; })[0]||null;
+  const adquire=_ferAddMes(adm,12*(completos+1));
+  return {meses:meses,completos:completos,periodos:periodos,abertos:abertos,falta:falta,maisAntigo:maisAntigo,
+          sit:sit,emGozo:emGozo,futura:futura,base:base,invalidos:invalidos,regs:regs,adquire:adquire,
+          venceEm: maisAntigo?_ferDif(hj,maisAntigo.limite):null};
 }
 
+function ferDadosTodos(){
+  const hj=hoje();
+  const ferias=gD('ferias');
+  return gD('colabs').filter(function(c){ return c.status!=='desligado'&&c.adm; }).map(function(c){
+    return Object.assign({}, c, {ap:ferApurar(c,ferias,hj)});
+  });
+}
+
+function renderFerias(){
+  const setEl=document.getElementById('fer-setor-f');
+  if(!setEl) return;
+  if(setEl.options.length<=1){
+    gSetores().forEach(function(s){ const o=document.createElement('option'); o.value=s; o.textContent=s; setEl.appendChild(o); });
+  }
+  const q=(document.getElementById('fer-q').value||'').toLowerCase();
+  const sf=setEl.value;
+  const filtro=document.getElementById('fer-filtro').value;
+  const hj=hoje();
+  const dados=ferDadosTodos();
+
+  const nVenc=dados.filter(function(d){ return d.ap.sit==='vencida'; }).length;
+  const nV90=dados.filter(function(d){ return d.ap.sit==='vencendo'; }).length;
+  const nProg=dados.filter(function(d){ return d.ap.sit==='a_programar'; }).length;
+  const nDireito=dados.filter(function(d){ return d.ap.completos>=1; }).length;
+  const nProgd=dados.filter(function(d){ return d.ap.futura; }).length;
+  const nGozo=dados.filter(function(d){ return d.ap.emGozo; }).length;
+  const diasFalta=dados.reduce(function(s,d){ return s+d.ap.falta; },0);
+  const nAcum=dados.filter(function(d){ return d.ap.abertos.length>=2; }).length;
+
+  document.getElementById('fer-stats').innerHTML=
+    '<div class="sc gv"><div class="sl">Com 1 ano ou mais</div><div class="sv">'+nDireito+'</div><div class="ss">de '+dados.length+' colaboradores</div></div>'+
+    '<div class="sc re"><div class="sl">Vencidas</div><div class="sv">'+nVenc+'</div><div class="ss">prazo concessivo expirado</div></div>'+
+    '<div class="sc or"><div class="sl">Vencem em 90 dias</div><div class="sv">'+nV90+'</div><div class="ss">programar já</div></div>'+
+    '<div class="sc bl"><div class="sl">A programar</div><div class="sv">'+nProg+'</div><div class="ss">'+diasFalta+' dias no total</div></div>'+
+    '<div class="sc gr"><div class="sl">Programadas</div><div class="sv">'+nProgd+'</div><div class="ss">com data futura</div></div>'+
+    '<div class="sc bl"><div class="sl">Em gozo agora</div><div class="sv">'+nGozo+'</div></div>';
+
+  let aviso='';
+  if(nAcum){
+    aviso+='<div class="alert alert-or"><span class="alert-ic">⚠</span><div><div class="at">'+nAcum+' colaborador(es) com 2 ou mais períodos em aberto</div>'+
+      '<div class="as">Férias gozadas antes do sistema não estão lançadas. Em cada linha use "Já gozou?" para quitar períodos antigos, ou '+
+      '<a href="#" onclick="ferQuitarAntigosLote();return false" style="text-decoration:underline">quitar todos os antigos em lote</a> (mantém só o período mais recente em aberto).</div></div></div>';
+  }
+  const inval=dados.reduce(function(s,d){ return s+d.ap.invalidos.length; },0);
+  if(inval){
+    aviso+='<div class="alert alert-re"><span class="alert-ic">⚠</span><div><div class="at">'+inval+' lançamento(s) de férias com datas inconsistentes (fim antes do início)</div>'+
+      '<div class="as">Eles não entram na conta. Abra o Histórico do colaborador para corrigir ou excluir.</div></div></div>';
+  }
+  document.getElementById('fer-aviso').innerHTML=aviso;
+
+  let lista=dados;
+  if(q) lista=lista.filter(function(d){ return d.nome.toLowerCase().includes(q); });
+  if(sf) lista=lista.filter(function(d){ return d.setor===sf; });
+  if(filtro==='pendentes') lista=lista.filter(function(d){ return d.ap.falta>0; });
+  else if(filtro==='vencidas') lista=lista.filter(function(d){ return d.ap.sit==='vencida'; });
+  else if(filtro==='vencendo') lista=lista.filter(function(d){ return d.ap.sit==='vencendo'; });
+  else if(filtro==='programadas') lista=lista.filter(function(d){ return d.ap.futura; });
+  else if(filtro==='em_gozo') lista=lista.filter(function(d){ return d.ap.emGozo; });
+  else if(filtro==='em_dia') lista=lista.filter(function(d){ return d.ap.sit==='em_dia'; });
+  else if(filtro==='sem_direito') lista=lista.filter(function(d){ return d.ap.completos===0; });
+
+  const ordem={vencida:0,vencendo:1,a_programar:2,em_dia:3,sem_direito:4};
+  lista.sort(function(a,b){
+    const o=(ordem[a.ap.sit]||0)-(ordem[b.ap.sit]||0);
+    if(o) return o;
+    if(a.ap.venceEm!=null&&b.ap.venceEm!=null&&a.ap.venceEm!==b.ap.venceEm) return a.ap.venceEm-b.ap.venceEm;
+    return a.nome.localeCompare(b.nome);
+  });
+
+  document.getElementById('fer-cnt').textContent='Controle de Férias ('+lista.length+')';
+
+  const sitBadge={vencida:['b-re','Vencida'],vencendo:['b-or','Vence em breve'],a_programar:['b-bl','A programar'],em_dia:['b-gr','Em dia'],sem_direito:['b-gy','Menos de 1 ano']};
+  document.getElementById('fer-tb').innerHTML=lista.map(function(d){
+    const ap=d.ap; const id=esc(d.id);
+    const anos=Math.floor(ap.meses/12), mm=ap.meses%12;
+    const tempo=(anos?anos+(anos===1?' ano':' anos'):'')+(anos&&mm?' e ':'')+(mm||!anos?mm+(mm===1?' mês':' meses'):'');
+    let aberto='<span class="tsm tmut">—</span>', falta='<span class="tsm tmut">—</span>';
+    if(ap.maisAntigo){
+      const p=ap.maisAntigo;
+      aberto='<div class="tsm">Aquisitivo '+fmD(p.aqIni)+' a '+fmD(p.aqFim)+'</div>'+
+        '<div class="tsm '+(ap.sit==='vencida'?'':'tmut')+'" '+(ap.sit==='vencida'?'style="color:var(--red);font-weight:500"':'')+'>Gozar até '+fmD(p.limite)+
+        (ap.venceEm<0?' (venceu há '+Math.abs(ap.venceEm)+'d)':' (em '+ap.venceEm+'d)')+'</div>'+
+        (ap.abertos.length>1?'<div class="badge b-or" style="margin-top:4px">'+ap.abertos.length+' períodos em aberto</div>':'');
+      const jaProg=ap.abertos.reduce(function(s,x){ return s+x.programados; },0);
+      falta='<div style="font-weight:600">'+ap.falta+' dias</div>'+
+        '<div class="tsm tmut">'+(ap.falta>=30?'30 dias ou 15 + 15':(ap.falta>=15?'15 dias':ap.falta+' dias'))+
+        (jaProg?' · '+jaProg+'d já programados':'')+'</div>';
+    } else if(ap.completos===0){
+      aberto='<div class="tsm tmut">Direito a partir de '+fmD(ap.adquire)+'</div><div class="tsm tmut">faltam '+_ferDif(hoje(),ap.adquire)+' dias</div>';
+    } else {
+      aberto='<div class="tsm tmut">Próximo direito em '+fmD(ap.adquire)+'</div>';
+    }
+    let lanc='<span class="tsm tmut">Nenhuma</span>';
+    const futuras=ap.regs.filter(function(f){ return !_ferEhBase(f)&&f.ini&&f.fim&&f.fim>=hoje(); }).sort(function(a,b){ return a.ini.localeCompare(b.ini); });
+    if(futuras.length){
+      lanc=futuras.map(function(f){
+        const gozo=hoje()>=f.ini;
+        return '<div class="tsm">'+fmD(f.ini)+' a '+fmD(f.fim)+' <span class="badge '+(gozo?'b-gv':'b-bl')+'">'+(gozo?'Em gozo':_ferDiasReg(f)+'d')+'</span></div>';
+      }).join('');
+    } else if(ap.base){
+      lanc='<div class="tsm tmut">Quitado até '+fmD(ap.base)+'</div>';
+    }
+    const b=sitBadge[ap.sit];
+    let acoes='';
+    if(ap.falta>=30) acoes+='<button class="btn btn-p btn-sm" onclick="abrirFerias(\''+id+'\',30)">30 dias</button> ';
+    if(ap.falta>=15) acoes+='<button class="btn btn-p btn-sm" onclick="abrirFerias(\''+id+'\',15)">15 dias</button> ';
+    if(ap.falta>0&&ap.falta<15) acoes+='<button class="btn btn-p btn-sm" onclick="abrirFerias(\''+id+'\',0)">Programar</button> ';
+    if(ap.completos>=1) acoes+='<button class="btn btn-s btn-sm" onclick="abrirFerQuit(\''+id+'\')">Já gozou?</button> ';
+    acoes+='<button class="btn btn-s btn-sm" onclick="verHistFerias(\''+id+'\')">Histórico</button>';
+    return '<tr>'+
+      '<td><div class="nm">'+esc(d.nome)+'</div><div class="tsm tmut">'+esc(d.cargo||'—')+' · '+esc(d.setor||'—')+'</div></td>'+
+      '<td class="fmono tsm">'+fmD(d.adm)+'<div class="tsm tmut">'+tempo+'</div></td>'+
+      '<td>'+aberto+'</td>'+
+      '<td>'+falta+'</td>'+
+      '<td><span class="badge '+b[0]+'">'+b[1]+'</span></td>'+
+      '<td>'+lanc+'</td>'+
+      '<td style="white-space:nowrap">'+acoes+'</td>'+
+    '</tr>';
+  }).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">Nenhum colaborador neste filtro</td></tr>';
+}
+
+function expFeriasCSV(){
+  const dados=ferDadosTodos();
+  const rot={vencida:'Vencida',vencendo:'Vence em ate 90 dias',a_programar:'A programar',em_dia:'Em dia',sem_direito:'Menos de 1 ano'};
+  let csv='Nome;Cargo;Setor;Admissao;Meses de casa;Situacao;Periodos em aberto;Dias a programar;Aquisitivo (mais antigo);Gozar ate;Quitado ate\n';
+  dados.sort(function(a,b){ return a.nome.localeCompare(b.nome); }).forEach(function(d){
+    const ap=d.ap, p=ap.maisAntigo;
+    csv+=[d.nome,d.cargo||'',d.setor||'',fmD(d.adm),ap.meses,rot[ap.sit],ap.abertos.length,ap.falta,
+      p?fmD(p.aqIni)+' a '+fmD(p.aqFim):'',p?fmD(p.limite):'',ap.base?fmD(ap.base):''].join(';')+'\n';
+  });
+  const bl=new Blob(['﻿'+csv],{type:'text/csv;charset=utf-8'});
+  const u=URL.createObjectURL(bl); const a=document.createElement('a'); a.href=u; a.download='levantamento_ferias.csv'; a.click(); URL.revokeObjectURL(u);
+  toast('CSV exportado!');
+}
+
+// Registro de períodos já gozados antes do sistema (marcador [QUITADO])
+function abrirFerQuit(colabId){
+  const c=gD('colabs').find(function(x){ return x.id===colabId; }); if(!c) return;
+  const ap=ferApurar(c,gD('ferias'),hoje());
+  document.getElementById('fq-colab').value=colabId;
+  document.getElementById('fq-nome').textContent=c.nome+' · admissão '+fmD(c.adm)+' · '+ap.completos+' período(s) aquisitivo(s) completo(s)';
+  let ops='';
+  for(let n=1;n<=ap.completos;n++){
+    const adq=_ferAddMes(c.adm,12*n);
+    ops+='<option value="'+adq+'"'+(n===ap.completos-1?' selected':'')+'>Período '+n+' — aquisitivo até '+fmD(addDias(adq,-1))+'</option>';
+  }
+  document.getElementById('fq-ate').innerHTML=ops;
+  aMo('m-fer-quit');
+}
+function _ferGravarQuit(colabId,adq){
+  const F=gD('ferias');
+  F.filter(function(f){ return f.colabId===colabId&&_ferEhBase(f); }).forEach(function(f){ F.splice(F.indexOf(f),1); });
+  const obj={id:uid(),colabId:colabId,ini:adq,fim:adq,status:'concluida',
+    obs:'[QUITADO] Férias gozadas antes do sistema, períodos aquisitivos até '+fmD(addDias(adq,-1)),criadoEm:new Date().toISOString()};
+  F.push(obj);
+  return {lista:F,novo:obj};
+}
+function salvFerQuit(){
+  const colabId=document.getElementById('fq-colab').value;
+  const adq=document.getElementById('fq-ate').value;
+  if(!colabId||!adq){ toast('Selecione o período',true); return; }
+  const antigos=gD('ferias').filter(function(f){ return f.colabId===colabId&&_ferEhBase(f); });
+  antigos.forEach(function(f){ const L=gD('ferias').filter(function(x){ return x.id!==f.id; }); sD('ferias',L,f.id); });
+  const r=_ferGravarQuit(colabId,adq);
+  sD('ferias',r.lista,r.novo.id);
+  fMo('m-fer-quit'); renderFerias(); toast('Períodos quitados registrados');
+}
+function ferQuitarAntigosLote(){
+  const alvo=ferDadosTodos().filter(function(d){ return d.ap.abertos.length>=2; });
+  if(!alvo.length) return;
+  conf('Marcar como já gozados todos os períodos antigos de '+alvo.length+' colaborador(es), mantendo só o mais recente em aberto? Pode ser desfeito colaborador por colaborador no Histórico.',function(){
+    alvo.forEach(function(d){
+      const ult=d.ap.abertos[d.ap.abertos.length-1];
+      const adq=_ferAddMes(d.adm,12*(ult.n-1));
+      const antigos=gD('ferias').filter(function(f){ return f.colabId===d.id&&_ferEhBase(f); });
+      antigos.forEach(function(f){ sD('ferias',gD('ferias').filter(function(x){ return x.id!==f.id; }),f.id); });
+      const r=_ferGravarQuit(d.id,adq);
+      sD('ferias',r.lista,r.novo.id);
+    });
+    renderFerias(); toast('Períodos antigos quitados');
+  },'Quitar antigos');
+}
 
 function calcDiasFerias(){
   const ini=document.getElementById('fer-ini').value;
   const fim=document.getElementById('fer-fim').value;
   if(ini&&fim){
-    const dias=Math.round((new Date(fim+'T12:00:00')-new Date(ini+'T12:00:00'))/86400000);
+    const dias=_ferDif(ini,fim)+1;
     document.getElementById('fer-dias').value=dias>0?dias+' dias corridos':'—';
   }
+}
+function ferAutoFim(){
+  const ini=document.getElementById('fer-ini').value;
+  const dur=parseInt(document.getElementById('fer-dur').value)||0;
+  if(ini&&dur){ document.getElementById('fer-fim').value=addDias(ini,dur-1); }
+  calcDiasFerias();
+}
+function ferInfoColab(){
+  const id=document.getElementById('fer-colab').value;
+  const box=document.getElementById('fer-info'); const t=document.getElementById('fer-info-t');
+  const c=gD('colabs').find(function(x){ return x.id===id; });
+  if(!c){ box.style.display='none'; return; }
+  const ap=ferApurar(c,gD('ferias'),hoje());
+  box.style.display='block';
+  t.textContent=ap.maisAntigo
+    ? 'Em aberto: '+ap.falta+' dias · período mais antigo gozar até '+fmD(ap.maisAntigo.limite)+(ap.abertos.length>1?' · '+ap.abertos.length+' períodos':'')
+    : (ap.completos===0?'Direito a férias a partir de '+fmD(ap.adquire):'Sem férias pendentes no momento');
 }
 
 function delMatriz(id){
@@ -2812,16 +2995,18 @@ function delMatriz(id){
   });
 }
 
-function abrirFerias(colabId=null){
+function abrirFerias(colabId=null,dias=30){
   const colabs=gD('colabs').filter(c=>c.status!=='desligado'&&c.adm);
   document.getElementById('fer-colab').innerHTML='<option value="">Selecione...</option>'+colabs.map(c=>`<option value="${c.id}" ${c.id===colabId?'selected':''}>${esc(c.nome)}</option>`).join('');
   document.getElementById('fer-id').value='';
   document.getElementById('fer-ini').value='';
   document.getElementById('fer-fim').value='';
   document.getElementById('fer-dias').value='';
+  document.getElementById('fer-dur').value=String(dias===15?15:(dias===0?0:30));
   document.getElementById('fer-status').value='programada';
   document.getElementById('fer-obs').value='';
-  document.getElementById('m-ferias-t').textContent='Programar Férias';
+  document.getElementById('m-ferias-t').textContent='Programar Férias'+(dias===15||dias===30?' — '+dias+' dias':'');
+  ferInfoColab();
   aMo('m-ferias');
 }
 
@@ -2830,20 +3015,46 @@ function salvFerias(){
   const ini=document.getElementById('fer-ini').value;
   const fim=document.getElementById('fer-fim').value;
   if(!colabId||!ini||!fim){toast('Preencha colaborador, início e fim',true);return;}
+  if(fim<ini){toast('O fim das férias não pode ser antes do início',true);return;}
   const F=gD('ferias');const id=document.getElementById('fer-id').value;
-  const obj={id:id||uid(),colabId,ini,fim,status:document.getElementById('fer-status').value,obs:document.getElementById('fer-obs').value,criadoEm:new Date().toISOString()};
+  let status=document.getElementById('fer-status').value;
+  const hj=hoje();
+  if(status==='programada'&&hj>=ini&&hj<=fim) status='em_gozo';
+  const obj={id:id||uid(),colabId,ini,fim,status:status,obs:document.getElementById('fer-obs').value,criadoEm:new Date().toISOString()};
   if(id){const i=F.findIndex(x=>x.id===id);if(i>-1)F[i]=obj;}else F.push(obj);
-  sD('ferias',F);fMo('m-ferias');renderFerias();toast('Férias salvas!');
-  // Registrar no histórico
+  sD('ferias',F,obj.id);fMo('m-ferias');renderFerias();toast('Férias salvas!');
   const c=gD('colabs').find(x=>x.id===colabId);
   if(c) addHistItem(colabId,'ferias',`Férias programadas: ${fmD(ini)} → ${fmD(fim)}`,ini);
 }
 
 function verHistFerias(colabId){
-  const F=gD('ferias').filter(f=>f.colabId===colabId).sort((a,b)=>b.ini.localeCompare(a.ini));
-  const c=gD('colabs').find(x=>x.id===colabId);
-  const linhas=F.map(function(f){return'• '+fmD(f.ini)+' -> '+fmD(f.fim)+' ('+f.status+')';});
-  alert((c?c.nome+'\n\n':'')+'Historico de ferias:\n'+linhas.join('\n'));
+  const c=gD('colabs').find(x=>x.id===colabId); if(!c) return;
+  const ap=ferApurar(c,gD('ferias'),hoje());
+  const F=ap.regs.slice().sort((a,b)=>(b.ini||'').localeCompare(a.ini||''));
+  document.getElementById('fh-t').textContent='Férias — '+c.nome;
+  let h='<div class="tsm tmut" style="margin-bottom:10px">Admissão '+fmD(c.adm)+' · '+ap.completos+' período(s) aquisitivo(s) completo(s)'+(ap.base?' · quitado até '+fmD(ap.base):'')+'</div>';
+  if(ap.periodos.length){
+    h+='<div style="display:flex;flex-direction:column;gap:6px;margin-bottom:14px">'+ap.periodos.map(function(p){
+      const dl=_ferDif(hoje(),p.limite);
+      const bd=p.falta===0?['b-gr','Completo']:(dl<0?['b-re','Vencido']:(dl<=90?['b-or','Vence em breve']:['b-bl','Em aberto']));
+      return '<div style="display:flex;justify-content:space-between;gap:10px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)">'+
+        '<div><div class="tsm" style="font-weight:500">Período '+p.n+': '+fmD(p.aqIni)+' a '+fmD(p.aqFim)+'</div><div class="tsm tmut">Gozar até '+fmD(p.limite)+' · '+p.dias+' de 30 dias lançados</div></div>'+
+        '<span class="badge '+bd[0]+'" style="align-self:center">'+bd[1]+'</span></div>';
+    }).join('')+'</div>';
+  }
+  h+=F.length?'<table><thead><tr><th>Início</th><th>Fim</th><th>Dias</th><th>Status</th><th>Observação</th><th></th></tr></thead><tbody>'+F.map(function(f){
+    const inval=!f.ini||!f.fim||f.fim<f.ini;
+    return '<tr><td class="fmono tsm">'+fmD(f.ini)+'</td><td class="fmono tsm">'+fmD(f.fim)+'</td><td>'+(_ferEhBase(f)?'—':(inval?'<span class="badge b-re">datas inválidas</span>':_ferDiasReg(f)))+'</td><td class="tsm">'+esc(f.status||'')+'</td><td class="tsm tmut">'+esc(f.obs||'')+'</td>'+
+      '<td><button class="btn btn-d btn-sm" onclick="delFerias(\''+esc(f.id)+'\',\''+esc(colabId)+'\')">Excluir</button></td></tr>';
+  }).join('')+'</tbody></table>':'<div class="tsm tmut">Nenhum lançamento de férias.</div>';
+  document.getElementById('fh-corpo').innerHTML=h;
+  aMo('m-fer-hist');
+}
+function delFerias(id,colabId){
+  conf('Excluir este lançamento de férias?',function(){
+    sD('ferias',gD('ferias').filter(function(f){ return f.id!==id; }),id);
+    renderFerias(); verHistFerias(colabId); toast('Lançamento excluído');
+  },'Excluir');
 }
 
 /* ===== DOCUMENTOS ===== */
