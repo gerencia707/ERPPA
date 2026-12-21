@@ -710,16 +710,37 @@ ACT.print=(avId,origem,tipo)=>safe(async()=>{
   if(!portalCfg(origem).print){toast(`O print está desativado para ${origem}. Ative em Configuração > Portais e avaliações.`,'erro');return}
   PR={blob:null,origem,avId:avId||null,tipo:tipo||'avaliacao'};
   modal(`<h3>${PR.tipo==='painel'?'Print do painel':'Print da avaliação'} — ${esc(origem)}</h3>${av?`<div class="item"><div class="sub">${esc(av.hospede||'—')} · ${fdata(av.data_avaliacao)} · nota ${av.nota??'—'}/${av.nota_max}</div></div>`:''}
-  <div class="note">1) Abra o portal em outra aba e deixe a avaliação visível. 2) Clique em "Capturar" e escolha essa <b>aba do Chrome</b> na janela do navegador. 3) Confira a imagem e envie. O arquivo vai para a pasta <b>${esc(origem)} / ${hojeISO().slice(0,7)}</b> no Drive.</div>
+  <div class="note">1) Abra o portal em outra aba e deixe a avaliação visível. 2) Clique em "Capturar" e escolha essa <b>aba do Chrome</b> na janela do navegador. 3) Arraste o mouse sobre a avaliação para recortar só essa parte (sem recorte, vai a imagem inteira) e envie. O arquivo vai para a pasta <b>${esc(origem)} / ${hojeISO().slice(0,7)}</b> no Drive.</div>
   <div class="row"><button class="btn p" onclick="ACT.printCap()">Capturar</button></div><div id="prv" style="margin-top:12px"></div>
   <div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="ACT.fechar()">Fechar</button><button class="btn p" id="prSend" disabled onclick="ACT.printEnviar()">Enviar ao Drive</button></div>`,true)});
 ACT.printCap=()=>safe(async()=>{if(!navigator.mediaDevices||!navigator.mediaDevices.getDisplayMedia){toast('Este navegador não permite capturar a tela. Use o Chrome no computador.','erro');return}
   let st;try{st=await navigator.mediaDevices.getDisplayMedia({video:{displaySurface:'browser'},audio:false,preferCurrentTab:false})}catch(e){toast('Captura cancelada.');return}
   const v=document.createElement('video');v.srcObject=st;v.muted=true;await v.play();await new Promise(r=>setTimeout(r,500));
-  let w=v.videoWidth,h=v.videoHeight;const k=Math.min(1,2000/w);const cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);st.getTracks().forEach(t=>t.stop());
-  PR.blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.88));$('#prv').innerHTML=`<img src="${URL.createObjectURL(PR.blob)}" style="max-width:100%;border:1px solid var(--borda);border-radius:8px"><div class="sub">${Math.round(PR.blob.size/1024)} KB</div>`;$('#prSend').disabled=false});
+  let w=v.videoWidth,h=v.videoHeight;const k=Math.min(1,2600/w);const cv=document.createElement('canvas');cv.width=Math.round(w*k);cv.height=Math.round(h*k);cv.getContext('2d').drawImage(v,0,0,cv.width,cv.height);st.getTracks().forEach(t=>t.stop());
+  PR.cv=cv;PR.sel=null;PR.blob=await new Promise(r=>cv.toBlob(r,'image/jpeg',0.9));
+  if(PR.url)URL.revokeObjectURL(PR.url);PR.url=URL.createObjectURL(PR.blob);ACT.printPrev();$('#prSend').disabled=false});
+// Pré-visualização com recorte: o usuário arrasta o mouse sobre a parte da avaliação
+ACT.printPrev=()=>{
+  $('#prv').innerHTML=`<div class="sub" style="margin-bottom:6px">Arraste o mouse sobre a avaliação para recortar só essa parte. Sem recorte, será enviada a imagem inteira.</div>
+  <div id="prw" style="position:relative;display:inline-block;max-width:100%;cursor:crosshair;user-select:none;touch-action:none"><img id="pri" src="${PR.url}" draggable="false" style="max-width:100%;display:block;border:1px solid var(--borda);border-radius:8px"><div id="prs" style="position:absolute;display:none;border:2px solid #0A2A22;background:rgba(199,241,197,.28);pointer-events:none"></div></div>
+  <div class="row" style="margin-top:6px;align-items:center"><button class="btn sm" onclick="ACT.printLimpar()">Limpar recorte</button><span class="sub" id="pri_i"></span></div>`;
+  const w=$('#prw'),img=$('#pri'),box=$('#prs');let a=null;
+  const pos=e=>{const r=img.getBoundingClientRect();return{x:Math.min(Math.max(e.clientX-r.left,0),r.width),y:Math.min(Math.max(e.clientY-r.top,0),r.height),W:r.width,H:r.height}};
+  const desenha=(p,q)=>{const x=Math.min(p.x,q.x),y=Math.min(p.y,q.y),ww=Math.abs(p.x-q.x),hh=Math.abs(p.y-q.y);Object.assign(box.style,{display:'block',left:x+'px',top:y+'px',width:ww+'px',height:hh+'px'});return{x,y,ww,hh}};
+  w.onpointerdown=e=>{e.preventDefault();a=pos(e);w.setPointerCapture(e.pointerId);desenha(a,a)};
+  w.onpointermove=e=>{if(!a)return;desenha(a,pos(e))};
+  w.onpointerup=e=>{if(!a)return;const p=pos(e),r=desenha(a,p);a=null;
+    if(r.ww<12||r.hh<12){ACT.printLimpar();return}
+    PR.sel={x:r.x/p.W,y:r.y/p.H,w:r.ww/p.W,h:r.hh/p.H};
+    $('#pri_i').textContent=`Recorte: ${Math.round(PR.sel.w*PR.cv.width)} x ${Math.round(PR.sel.h*PR.cv.height)} px`}};
+ACT.printLimpar=()=>{PR.sel=null;const b=$('#prs');if(b)b.style.display='none';const i=$('#pri_i');if(i)i.textContent='Imagem inteira'};
+// Gera o arquivo final: recortado quando há seleção, inteiro quando não há
+ACT.printBlob=async()=>{if(!PR.sel||!PR.cv)return PR.blob;const s=PR.sel,c=PR.cv;
+  const sx=Math.round(s.x*c.width),sy=Math.round(s.y*c.height),sw=Math.max(1,Math.round(s.w*c.width)),sh=Math.max(1,Math.round(s.h*c.height));
+  const o=document.createElement('canvas');o.width=sw;o.height=sh;o.getContext('2d').drawImage(c,sx,sy,sw,sh,0,0,sw,sh);
+  return await new Promise(r=>o.toBlob(r,'image/jpeg',0.92))};
 ACT.printEnviar=()=>safe(async()=>{if(!PR.blob)return;$('#prSend').disabled=true;$('#prSend').textContent='Enviando...';
-  const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(PR.blob)});
+  const fin=await ACT.printBlob();const b64=await new Promise(r=>{const f=new FileReader();f.onload=()=>r(String(f.result).split(',')[1]);f.readAsDataURL(fin)});
   const av=PR.avId?MODS.rec_avaliacoes._rows.find(x=>x.id===PR.avId):null;
   const nome=`${PR.tipo==='painel'?'painel':'avaliacao'}_${(av?.data_avaliacao||hojeISO())}_${norm(av?.hospede||'').replace(/[^a-z0-9]+/g,'-').slice(0,24)||'sem-nome'}_${Date.now().toString(36)}.jpg`;
   const comp=(av?.data_avaliacao||hojeISO()).slice(0,7);
