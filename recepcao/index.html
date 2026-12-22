@@ -519,7 +519,8 @@ const PORTAIS=['Booking','Google','TripAdvisor','Amplifique.me'];
 const PORTAL_PAD={'Booking':{escala:10,limite:1000},'Google':{escala:5,limite:4000},'TripAdvisor':{escala:5,limite:2000},'Amplifique.me':{escala:5,limite:1000}};
 const DRIVE_PASTA_PAD='https://drive.google.com/drive/folders/1f-77Ydhwvz0jrgEhwdZrU-5m1EpWzRfO';
 const REPUT_DEF={pos_min:4,neu_min:3,prazos:{'Crítica':0,'Alta':1,'Média':2,'Baixa':3},contato:'',pos_extra:'',neg_extra:'',proibidas:'',regras:''};
-const portalCfg=n=>({ativo:true,escala:(PORTAL_PAD[n]||{}).escala||5,limite:(PORTAL_PAD[n]||{}).limite||1000,id_externo:'',url_perfil:'',coleta:'manual',print:false,...((S.cfg.portais||{})[n]||{})});
+const URL_RESP={'Booking':'https://admin.booking.com/','Google':'https://business.google.com/','TripAdvisor':'https://www.tripadvisor.com/Owners','Amplifique.me':'https://app.amplifique.me/customer-feedback/answers'};
+const portalCfg=n=>({ativo:true,escala:(PORTAL_PAD[n]||{}).escala||5,limite:(PORTAL_PAD[n]||{}).limite||1000,id_externo:'',url_perfil:'',url_resposta:URL_RESP[n]||'',coleta:'manual',print:false,...((S.cfg.portais||{})[n]||{})});
 const reputCfg=()=>{const r=S.cfg.reputacao||{};return {...REPUT_DEF,...r,prazos:{...REPUT_DEF.prazos,...(r.prazos||{})}}};
 const driveCfg=()=>({url:'',pasta:DRIVE_PASTA_PAD,...(S.cfg.drive||{})});
 const pastaId=u=>{const m=String(u||'').match(/folders\/([\w-]+)/);return m?m[1]:''};
@@ -754,6 +755,29 @@ ACT.printEnviar=()=>safe(async()=>{if(!PR.blob)return;$('#prSend').disabled=true
 // ============================================================
 const SENT_OPTS=()=>[{v:'',l:'Automático'},{v:'Positiva',l:'Positiva'},{v:'Neutra',l:'Neutra'},{v:'Negativa',l:'Negativa'}];
 const PRIO_OPTS=()=>[{v:'',l:'Automática'},{v:'Baixa',l:'Baixa'},{v:'Média',l:'Média'},{v:'Alta',l:'Alta'},{v:'Crítica',l:'Crítica'}];
+
+// ---- Médias mensais por portal (usa a data da avaliação, não a data da importação)
+const MESES_PT=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+function mediasMensais(rows,nMeses){
+  const por={};rows.forEach(r=>{if(r.nota==null||!r.data_avaliacao||!r.nota_max)return;const m=String(r.data_avaliacao).slice(0,7);(por[m]=por[m]||[]).push(r)});
+  const meses=Object.keys(por).sort().reverse().slice(0,nMeses||12);
+  const avg=(a,esc_)=>a.length?a.reduce((x,r)=>x+r.nota/r.nota_max,0)/a.length*esc_:null;
+  const portais=PORTAIS.filter(p=>portalCfg(p).ativo);
+  return {portais,linhas:meses.map(m=>{const rs=por[m];const cel={};portais.forEach(p=>{const x=rs.filter(r=>r.origem===p);cel[p]={n:x.length,v:avg(x,portalCfg(p).escala)}});
+    return {m,rot:MESES_PT[Number(m.slice(5,7))-1]+'/'+m.slice(0,4),n:rs.length,geral:avg(rs,5),cel}})};
+}
+function mediasMesHTML(rows){
+  const D=mediasMensais(rows,12);S.mediasTab=D;if(!D.linhas.length)return '';
+  const f=v=>v==null?'—':v.toFixed(2).replace('.',',');
+  return `<div class="card" style="padding:12px 14px;margin-bottom:14px"><div class="row sb" style="margin-bottom:8px"><div><b>Nota média por mês</b><div class="sub">Pela data da avaliação. Cada portal na sua escala; "Geral" normalizada de 0 a 5. Pronto para o relatório da Guest.</div></div><div class="row"><button class="btn sm" onclick="ACT.mediasCopiar()">Copiar tabela</button><button class="btn sm" onclick="ACT.mediasCSV()">Baixar CSV</button></div></div>
+  <div class="tw"><table><thead><tr><th>Mês</th>${D.portais.map(p=>`<th>${esc(p)} <span class="sub">(0–${portalCfg(p).escala})</span></th>`).join('')}<th>Geral (0–5)</th><th>Avaliações</th></tr></thead><tbody>${D.linhas.map(l=>`<tr><td><b>${l.rot}</b></td>${D.portais.map(p=>`<td>${l.cel[p].n?`<b>${f(l.cel[p].v)}</b> <span class="sub">(${l.cel[p].n})</span>`:'—'}</td>`).join('')}<td><b>${f(l.geral)}</b></td><td>${l.n}</td></tr>`).join('')}</tbody></table></div></div>`;
+}
+ACT.mediasCopiar=()=>{const D=S.mediasTab;if(!D)return;const f=v=>v==null?'':v.toFixed(2).replace('.',',');
+  const t=['Mês',...D.portais.map(p=>p+' (nota média)'),...D.portais.map(p=>p+' (qtd)'),'Geral 0-5','Avaliações'].join('\t')+'\n'+D.linhas.map(l=>[l.rot,...D.portais.map(p=>f(l.cel[p].v)),...D.portais.map(p=>l.cel[p].n),f(l.geral),l.n].join('\t')).join('\n');
+  navigator.clipboard.writeText(t).then(()=>toast('Tabela copiada. Cole no Excel ou no relatório.'),()=>toast('Não foi possível copiar.','erro'))};
+ACT.mediasCSV=()=>{const D=S.mediasTab;if(!D)return;const f=v=>v==null?'':v.toFixed(2).replace('.',',');
+  const t=[['Mês',...D.portais.map(p=>p+' (nota média)'),...D.portais.map(p=>p+' (qtd)'),'Geral 0-5','Avaliações'],...D.linhas.map(l=>[l.rot,...D.portais.map(p=>f(l.cel[p].v)),...D.portais.map(p=>l.cel[p].n),f(l.geral),l.n])].map(r=>r.map(c=>'"'+String(c).replace(/"/g,'""')+'"').join(';')).join('\r\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+t],{type:'text/csv;charset=utf-8'}));a.download='medias-avaliacoes-por-mes.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)};
 regMod({tabela:'rec_avaliacoes',titulo:'Central de Avaliações',desc:'Avaliações de Booking, Google, TripAdvisor e Amplifique.me num só lugar, classificadas por regras, com resposta assistida e aprovação antes de publicar.',escrita:2,ordem:['data_avaliacao',false],
  statusField:'status',statusOpts:['Nova','Em resposta','Respondida','Ignorada'],statusAbertos:['Nova','Em resposta'],busca:['hospede','titulo','texto','origem','sentimento'],tituloCampo:'titulo',novoLabel:'Registrar avaliação',
  filtros:[{k:'origem',l:'Origem',opts:ORIGENS},{k:'sentimento',l:'Sentimento',opts:['Positiva','Neutra','Negativa']},{k:'prioridade',l:'Prioridade',opts:['Crítica','Alta','Média','Baixa']}],
@@ -772,7 +796,7 @@ regMod({tabela:'rec_avaliacoes',titulo:'Central de Avaliações',desc:'Avaliaç�
   const lin=PORTAIS.map(p=>{const rs=rows.filter(r=>r.origem===p);const ns=rs.filter(r=>r.nota!=null).map(r=>r.nota/r.nota_max*5);const c=s=>rs.filter(r=>r.sentimento===s).length;
     return `<tr><td><b>${p}</b></td><td>${rs.length}</td><td>${med(ns)}</td><td>${pct(c('Positiva'),rs.length)}%</td><td>${pct(c('Neutra'),rs.length)}%</td><td>${pct(c('Negativa'),rs.length)}%</td><td>${rs.filter(abertaAv).length}</td></tr>`}).join('');
   return `<div class="grid g4" style="margin-bottom:14px"><div class="kpi ${abertas.length?'warn':''}"><div class="n">${abertas.length}</div><div class="l">Aguardando resposta</div></div><div class="kpi ${atr?'warn':''}"><div class="n">${atr}</div><div class="l">Fora do prazo</div></div><div class="kpi ${negAb?'warn':''}"><div class="n">${negAb}</div><div class="l">Negativas ou críticas em aberto</div></div><div class="kpi"><div class="n">${med(rows.filter(r=>r.nota!=null).map(r=>r.nota/r.nota_max*5))}</div><div class="l">Nota média geral (0 a 5)</div></div></div>
-  <div class="card" style="padding:6px 10px;margin-bottom:14px"><div class="tw"><table><thead><tr><th>Portal</th><th>Avaliações</th><th>Nota média (0–5)</th><th>Positivas</th><th>Neutras</th><th>Negativas</th><th>Em aberto</th></tr></thead><tbody>${lin}</tbody></table></div></div>`},
+  <div class="card" style="padding:6px 10px;margin-bottom:14px"><div class="tw"><table><thead><tr><th>Portal</th><th>Avaliações</th><th>Nota média (0–5)</th><th>Positivas</th><th>Neutras</th><th>Negativas</th><th>Em aberto</th></tr></thead><tbody>${lin}</tbody></table></div></div>${mediasMesHTML(rows)}`},
  colunas:[{l:'Origem',f:r=>`<span class="b dk">${esc(r.origem)}</span><div class="sub">${fdata(r.data_avaliacao)}</div>`},{l:'Nota',f:r=>r.nota!=null?`<b>${r.nota}</b>/${r.nota_max}`:'—'},
   {l:'Avaliação',f:r=>`${r.titulo?`<b>${esc(r.titulo)}</b><br>`:''}${esc((r.texto||'').slice(0,170))}${(r.texto||'').length>170?'...':''}<div class="sub">${esc(r.hospede||'Hóspede não identificado')}</div><div>${temaChips(r)}</div>`},
   {l:'Classificação',f:r=>`${sentB(r.sentimento)}${r.prioridade?prioB(r.prioridade):''}${abertaAv(r)&&r.prazo_resposta?`<div class="sub">${atrasada(r)?'<span class="b erro">Atrasada</span> ':''}prazo ${fdata(r.prazo_resposta)}</div>`:''}`},{l:'Status',f:r=>badge(r.status)}],
@@ -789,14 +813,29 @@ ACT.resp=id=>safe(async()=>{const M=MODS.rec_avaliacoes;let av=M._rows.find(x=>x
   modal(`<h3>Responder avaliação — ${esc(av.origem)} ${sentB(av.sentimento)} ${prioB(av.prioridade)}</h3><div class="item"><div class="sub">${esc(av.hospede||'—')} · ${fdata(av.data_avaliacao)} · nota ${av.nota??'—'}/${av.nota_max}</div><div class="tx">${nl2(av.texto)}</div><div>${temaChips(av)}</div></div>
   ${guiaCaso(av)}
   <div class="row"><select id="rtom" style="width:auto">${['Cordial','Formal','Acolhedor','Objetivo'].map(t=>`<option>${t}</option>`).join('')}</select><select id="rlang" style="width:auto">${Object.entries(IDIOMAS).map(([k,v])=>`<option value="${k}" ${k===S.respLang?'selected':''}>${v}</option>`).join('')}</select><button class="btn p" onclick="ACT.respGerar()">Gerar 3 versões</button></div><div id="respGer"></div>
-  <h3 style="margin-top:18px">Respostas salvas</h3><div id="respSalvas">${respSalvasHTML(rs)}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="ACT.fechar()">Fechar</button></div>`,true)});
+  <h3 style="margin-top:18px">Respostas salvas</h3><div id="respSalvas">${respSalvasHTML(rs)}</div><div class="row" style="justify-content:flex-end;margin-top:14px"><button class="btn" onclick="ACT.fechar()">Fechar</button></div>`,true);try{ACT.respGerar()}catch(e){console.warn(e)}});
 function respSalvasHTML(rs){return rs.length?rs.map(r=>`<div class="item"><div class="row sb"><div>${badge(r.status)} <span class="sub">${esc(r.tom||'')} · v${r.versao} · ${esc(r.autor||'')} · ${fdh(r.criado_em)}${r.aprovado_por?' · aprovada por '+esc(r.aprovado_por):''}</span></div><div class="row">${r.status==='Rascunho'?`<button class="btn sm p" onclick="ACT.respSt('${r.id}','Aprovada')">Aprovar</button>`:''}${r.status==='Aprovada'?`<button class="btn sm p" onclick="ACT.respSt('${r.id}','Publicada')">Marcar como publicada</button>`:''}<button class="btn sm" onclick="ACT.respCopiar('${r.id}')">Copiar texto</button></div></div><div class="tx">${nl2(r.texto)}</div></div>`).join(''):'<div class="sub">Nenhuma resposta salva.</div>'}
 ACT.respConta=i=>{const t=$('#rv'+i).value;const a=verificarResposta(t,S.respAv.origem);$('#rvc'+i).textContent=`${t.length} / ${portalCfg(S.respAv.origem).limite} caracteres`;$('#rva'+i).innerHTML=avisosHTML(a)};
 ACT.respGerar=()=>{const v=gerarRespostas(S.respAv,$('#rtom').value,$('#rlang').value);S.respGer=v;
-  $('#respGer').innerHTML=v.map((t,i)=>`<div class="item" style="margin-top:10px"><div class="row sb"><b>Versão ${i+1} — ${['curta','média','completa'][i]}</b><button class="btn sm p" onclick="ACT.respSalvar(${i})">Salvar como rascunho</button></div><textarea id="rv${i}" oninput="ACT.respConta(${i})" style="margin-top:8px;min-height:130px">${esc(t)}</textarea><div class="sub" id="rvc${i}"></div><div id="rva${i}"></div></div>`).join('');v.forEach((_,i)=>ACT.respConta(i))};
+  $('#respGer').innerHTML=v.map((t,i)=>`<div class="item" style="margin-top:10px"><div class="row sb"><b>Versão ${i+1} — ${['curta','média','completa'][i]}</b><div class="row"><button class="btn sm" onclick="ACT.respSalvar(${i})">Salvar como rascunho</button><button class="btn sm p" onclick="ACT.respUsar(${i})">Usar esta e responder</button></div></div><textarea id="rv${i}" oninput="ACT.respConta(${i})" style="margin-top:8px;min-height:130px">${esc(t)}</textarea><div class="sub" id="rvc${i}"></div><div id="rva${i}"></div></div>`).join('');v.forEach((_,i)=>ACT.respConta(i))};
 ACT.respSalvar=i=>safe(async()=>{const tx=$('#rv'+i).value.trim();if(!tx)return;await q(sb.from('rec_respostas').insert({avaliacao_id:S.respAv.id,tom:$('#rtom').value,versao:i+1,texto:tx}));
   if(S.respAv.status==='Nova')await q(sb.from('rec_avaliacoes').update({status:'Em resposta'}).eq('id',S.respAv.id));
   S.respRs=await q(sb.from('rec_respostas').select('*').eq('avaliacao_id',S.respAv.id).order('criado_em',{ascending:false}));$('#respSalvas').innerHTML=respSalvasHTML(S.respRs);toast('Rascunho salvo.');carregarMod(MODS.rec_avaliacoes)});
+ACT.respUsar=i=>{const tx=$('#rv'+i).value.trim();if(!tx)return;const av=S.respAv;
+  const a=verificarResposta(tx,av.origem);
+  if(a.some(x=>x.n==='erro')){toast('Corrija antes de responder: '+a.find(x=>x.n==='erro').m,'erro');return}
+  if(a.length&&!confirm('A resposta tem alertas:\n\n'+a.map(x=>'- '+x.m).join('\n')+'\n\nUsar mesmo assim?'))return;
+  const url=portalCfg(av.origem).url_resposta;
+  try{navigator.clipboard.writeText(tx).catch(()=>{})}catch(e){}
+  if(url)window.open(url,'_blank','noopener');
+  safe(async()=>{const ins=await q(sb.from('rec_respostas').insert({avaliacao_id:av.id,tom:$('#rtom').value,versao:i+1,texto:tx}).select());const id=ins[0].id;
+    await q(sb.from('rec_respostas').update({status:'Aprovada',aprovado_por:S.user.nome,aprovado_em:new Date().toISOString()}).eq('id',id));
+    if(av.status==='Nova')await q(sb.from('rec_avaliacoes').update({status:'Em resposta'}).eq('id',av.id));
+    S.respRs=await q(sb.from('rec_respostas').select('*').eq('avaliacao_id',av.id).order('criado_em',{ascending:false}));S.respUsada=id;
+    $('#respGer').innerHTML=`<div class="item ok" style="margin-top:10px"><b>Resposta aprovada e copiada.</b><div class="sub" style="margin:6px 0 10px">${url?'A página de '+esc(av.origem)+' foi aberta em outra aba. ':''}Localize esta avaliação, cole a resposta (Ctrl+V) e publique. Depois volte e clique em "Já publiquei".</div><div class="tx" style="white-space:pre-wrap">${nl2(tx)}</div><div class="row" style="margin-top:10px"><button class="btn p" onclick="ACT.respJaPubliquei()">Já publiquei</button><button class="btn" onclick="ACT.respCopiar('${id}')">Copiar de novo</button>${url?`<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">Abrir ${esc(av.origem)}</a>`:''}</div></div>`;
+    $('#respSalvas').innerHTML=respSalvasHTML(S.respRs);carregarMod(MODS.rec_avaliacoes);refreshBadges()})};
+ACT.respJaPubliquei=()=>safe(async()=>{const id=S.respUsada;if(!id)return;await q(sb.from('rec_respostas').update({status:'Publicada'}).eq('id',id));
+  await q(sb.from('rec_avaliacoes').update({status:'Respondida',respondida_em:new Date().toISOString()}).eq('id',S.respAv.id));closeModal();toast('Avaliação marcada como respondida.');carregarMod(MODS.rec_avaliacoes);refreshBadges()});
 ACT.respSt=(id,st)=>safe(async()=>{const up={status:st};
   if(st==='Aprovada'){const r=S.respRs.find(x=>x.id===id);const a=verificarResposta(r.texto,S.respAv.origem);
     if(a.some(x=>x.n==='erro')){toast('Corrija antes de aprovar: '+a.find(x=>x.n==='erro').m,'erro');return}
@@ -937,10 +976,10 @@ async function viewIndicadores(){
   const main=$('#main');S.indDias=S.indDias||30;const di=new Date();di.setDate(di.getDate()-S.indDias);const ini=di.toISOString(),iniD=dLocal(ini);
   main.innerHTML='<div class="empty">Calculando...</div>';
   const g=(t,c,col)=>q(sb.from(t).select(c).gte(col,ini).limit(3000));
-  const [pend,pl,ava,rec,rcv,cort,sol,aud]=await Promise.all([g('rec_pendencias','status,prazo,concluida_em,criado_em','criado_em'),g('rec_plantoes','status','criado_em'),g('rec_avaliacoes','nota,nota_max,status,criado_em,respondida_em','criado_em'),g('rec_reclamacoes','status,criado_em,resolvida_em','criado_em'),g('rec_recuperacoes','resultado,custo,status','criado_em'),g('rec_cortesias','status','criado_em'),g('rec_solicitacoes','status,criado_em,concluida_em','criado_em'),g('rec_auditorias','nota','criado_em')]);
+  const [pend,pl,ava,rec,rcv,cort,sol,aud]=await Promise.all([g('rec_pendencias','status,prazo,concluida_em,criado_em','criado_em'),g('rec_plantoes','status','criado_em'),q(sb.from('rec_avaliacoes').select('nota,nota_max,status,data_avaliacao,criado_em,respondida_em').gte('data_avaliacao',iniD).limit(3000)),g('rec_reclamacoes','status,criado_em,resolvida_em','criado_em'),g('rec_recuperacoes','resultado,custo,status','criado_em'),g('rec_cortesias','status','criado_em'),g('rec_solicitacoes','status,criado_em,concluida_em','criado_em'),g('rec_auditorias','nota','criado_em')]);
   const dias=(a,b)=>(new Date(b)-new Date(a))/86400000;const med=a=>a.length?(a.reduce((x,y)=>x+y,0)/a.length):null;const f1=v=>v==null?'—':v.toFixed(1);
   const pc=pend.filter(p=>p.status==='Concluída'),noPrazo=pc.filter(p=>!p.prazo||dLocal(p.concluida_em)<=p.prazo);
-  const plF=pl.filter(p=>p.status!=='aberto'),notas=ava.filter(a=>a.nota!=null).map(a=>a.nota/a.nota_max*5),resp=ava.filter(a=>a.respondida_em).map(a=>dias(a.criado_em,a.respondida_em));
+  const plF=pl.filter(p=>p.status!=='aberto'),notas=ava.filter(a=>a.nota!=null).map(a=>a.nota/a.nota_max*5),resp=ava.filter(a=>a.respondida_em).map(a=>Math.max(0,dias(a.data_avaliacao||a.criado_em,a.respondida_em)));
   const rs=rec.filter(r=>['Resolvida','Encerrada'].includes(r.status)),tr=rec.filter(r=>r.resolvida_em).map(r=>dias(r.criado_em,r.resolvida_em));
   const dec=rcv.filter(r=>['Recuperado','Parcial','Não recuperado'].includes(r.resultado));const sc=sol.filter(s=>s.status==='Concluída');
   const I=(l,v,m,warn)=>`<div class="kpi ${warn?'warn':''}"><div class="n">${v}</div><div class="l">${l}</div><div class="m">${m||''}</div></div>`;
@@ -965,7 +1004,7 @@ async function viewRelatorio(){
 ACT.relGerar=()=>safe(async()=>{
   S.rel.de=$('#rde').value;S.rel.ate=$('#rate').value;const de=new Date(S.rel.de+'T00:00:00').toISOString(),ate=new Date(S.rel.ate+'T23:59:59').toISOString();
   const g=(t,c)=>q(sb.from(t).select(c).gte('criado_em',de).lte('criado_em',ate).limit(3000));
-  const [pl,pe,so,co,ac,av,re,rc,oc,au]=await Promise.all([g('rec_plantoes','*'),g('rec_pendencias','status,prazo,titulo'),g('rec_solicitacoes','status,destino,titulo'),g('rec_cortesias','status,tipo,hospede'),g('rec_achados','status'),g('rec_avaliacoes','nota,nota_max,status,origem'),g('rec_reclamacoes','status,gravidade,categoria'),g('rec_recuperacoes','resultado,custo,status'),g('rec_ocorrencias','titulo,gravidade,status,confidencial'),g('rec_auditorias','nota,checklist_nome')]);
+  const [pl,pe,so,co,ac,av,re,rc,oc,au]=await Promise.all([g('rec_plantoes','*'),g('rec_pendencias','status,prazo,titulo'),g('rec_solicitacoes','status,destino,titulo'),g('rec_cortesias','status,tipo,hospede'),g('rec_achados','status'),q(sb.from('rec_avaliacoes').select('nota,nota_max,status,origem,data_avaliacao').gte('data_avaliacao',S.rel.de).lte('data_avaliacao',S.rel.ate).limit(3000)),g('rec_reclamacoes','status,gravidade,categoria'),g('rec_recuperacoes','resultado,custo,status'),g('rec_ocorrencias','titulo,gravidade,status,confidencial'),g('rec_auditorias','nota,checklist_nome')]);
   const abertasPend=await q(sb.from('rec_pendencias').select('titulo,prazo,responsavel').in('status',ABERTO_PEND));const venc=abertasPend.filter(p=>p.prazo&&p.prazo<hojeISO());
   const L=[];const H=t=>L.push({t:'h',x:t}),P=t=>L.push({t:'p',x:t}),B=t=>L.push({t:'li',x:t});
   H('Plantões');P(`${pl.length} plantão(ões) registrado(s); ${pl.filter(p=>p.status==='confirmado').length} com recebimento confirmado.`);pl.filter(p=>p.atencao_proximo).slice(0,5).forEach(p=>B(`${fdata(p.data)} ${p.turno}: ${p.atencao_proximo.replace(/\s+/g,' ').slice(0,200)}`));
@@ -973,6 +1012,7 @@ ACT.relGerar=()=>safe(async()=>{
   H('Cortesias e achados');P(`${co.length} cortesia(s) solicitada(s): ${co.filter(c=>c.status==='Entregue').length} entregue(s), ${co.filter(c=>c.status==='Aprovada').length} aprovada(s) a executar, ${co.filter(c=>c.status==='Recusada').length} recusada(s). Achados e perdidos registrados: ${ac.length} (${ac.filter(a=>a.status==='Devolvido').length} devolvido(s)).`);
   const nt=av.filter(a=>a.nota!=null).map(a=>a.nota/a.nota_max*5);const mn=nt.length?nt.reduce((x,y)=>x+y,0)/nt.length:null;
   H('Guest Relations');P(`${av.length} avaliação(ões) registrada(s)${mn!=null?`, nota média ${mn.toFixed(2)}/5`:''}; ${av.filter(a=>a.status==='Nova').length} sem resposta. Reclamações: ${re.length} (${re.filter(r=>['Resolvida','Encerrada'].includes(r.status)).length} resolvidas). Planos de recuperação: ${rc.length}, custo R$ ${rc.filter(r=>r.status!=='Cancelada').reduce((a,r)=>a+Number(r.custo||0),0).toLocaleString('pt-BR',{minimumFractionDigits:2})}.`);
+  PORTAIS.filter(p=>portalCfg(p).ativo).forEach(p=>{const x=av.filter(a=>a.origem===p&&a.nota!=null&&a.nota_max);if(x.length){const e=portalCfg(p).escala;B(`${p}: nota média ${(x.reduce((t,a)=>t+a.nota/a.nota_max,0)/x.length*e).toFixed(2).replace('.',',')} (escala 0–${e}) em ${x.length} avaliação(ões)`)}});
   H('Ocorrências e auditorias');P(`${oc.length} ocorrência(s) no período (${oc.filter(o=>/Alta|Crítica/.test(o.gravidade)).length} de gravidade alta/crítica).${au.length?` Auditorias: ${au.length}, nota média ${(au.filter(a=>a.nota!=null).reduce((x,y)=>x+Number(y.nota),0)/Math.max(1,au.filter(a=>a.nota!=null).length)).toFixed(1)}%.`:''}`);oc.filter(o=>!o.confidencial).slice(0,6).forEach(o=>B(`${o.titulo} — ${o.gravidade} (${o.status})`));
   H('Análise automática');const al=[];
   if(venc.length)al.push(`${venc.length} pendência(s) vencida(s): priorizar com os responsáveis (${venc.slice(0,3).map(v=>v.titulo).join('; ')}).`);
@@ -1079,7 +1119,7 @@ async function cfgPortaisHTML(b){
   b.innerHTML=`<div class="note">Cada portal tem seu cartão. <b>Ativo</b> liga o portal na Central e nos relatórios. <b>Print</b> liga ou desliga os prints deste portal. As credenciais ficam num cofre no servidor e <b>nunca são mostradas de volta</b>; aqui você só grava ou remove. A leitura automática por API depende de cada portal liberar o acesso (Google, Booking via parceiro de conectividade, Amplifique.me) e entra na etapa seguinte; até lá use o registro manual ou a importação em lote.</div>
   <div class="grid g2">${PORTAIS.map(p=>{const c=portalCfg(p);return `<div class="card" data-portal="${p}"><h3>${p}</h3><div class="row" style="gap:18px;margin-bottom:8px"><label style="margin:0"><input type="checkbox" style="width:auto" data-f="ativo" ${c.ativo?'checked':''}> Ativo</label><label style="margin:0"><input type="checkbox" style="width:auto" data-f="print" ${c.print?'checked':''}> Print das avaliações</label></div>
     <div class="ff"><div><label>Identificação do hotel no portal</label><input data-f="id_externo" value="${esc(c.id_externo)}" placeholder="ID do hotel / local"></div><div><label>Link do perfil</label><input data-f="url_perfil" value="${esc(c.url_perfil)}" placeholder="https://"></div>
-    <div><label>Escala da nota</label><input type="number" step="0.1" min="1" data-f="escala" value="${c.escala}"></div><div><label>Limite de caracteres da resposta</label><input type="number" min="100" step="50" data-f="limite" value="${c.limite}"></div>
+    <div class="full"><label>Link para responder (abre sozinho ao usar uma resposta)</label><input data-f="url_resposta" value="${esc(c.url_resposta)}" placeholder="https://"></div><div><label>Escala da nota</label><input type="number" step="0.1" min="1" data-f="escala" value="${c.escala}"></div><div><label>Limite de caracteres da resposta</label><input type="number" min="100" step="50" data-f="limite" value="${c.limite}"></div>
     <div class="full"><label>Entrada das avaliações</label><select data-f="coleta"><option value="manual" ${c.coleta==='manual'?'selected':''}>Manual e importação em lote</option><option value="api" ${c.coleta==='api'?'selected':''}>Automática por API (quando as credenciais estiverem configuradas)</option></select></div></div>
     ${S.user.nivel>=3?`<h3 style="margin-top:14px;font-size:13px">Credenciais de API</h3><div class="ff">${SEGREDOS[p].map(segCampo).join('')}</div>`:''}</div>`}).join('')}</div>
   <div class="row" style="justify-content:flex-end;margin:10px 0 18px"><button class="btn p" onclick="ACT.cfgSalvarPortais()">Salvar portais e credenciais</button></div>
