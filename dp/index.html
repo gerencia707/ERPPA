@@ -139,6 +139,33 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 .as{font-size:12px;opacity:.85;margin-top:1px}
 
 /* PIPELINE */
+.cal-wrap{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(310px,1fr);gap:14px;align-items:start}
+@media(max-width:1100px){.cal-wrap{grid-template-columns:1fr}}
+.cal-grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr))}
+.cal-dow{padding:7px 4px;text-align:center;font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--border);background:var(--surface2)}
+.cal-cell{min-height:96px;padding:4px 4px 5px;border-right:1px solid var(--border);border-bottom:1px solid var(--border);cursor:pointer;overflow:hidden;position:relative}
+.cal-cell:nth-child(7n){border-right:none}
+.cal-cell:hover{background:var(--verde-ll)}
+.cal-cell.out{background:var(--surface2);cursor:default;opacity:.5}
+.cal-cell.out:hover{background:var(--surface2)}
+.cal-cell.sel{box-shadow:inset 0 0 0 2px var(--verde)}
+.cal-n{font-size:12px;font-weight:600;color:var(--text2);margin-bottom:2px;display:flex;align-items:center;justify-content:space-between}
+.cal-cell.hj .cal-n span:first-child{background:var(--verde);color:#fff;border-radius:50%;width:20px;height:20px;display:inline-flex;align-items:center;justify-content:center}
+.cal-chip{font-size:10.5px;line-height:1.25;padding:1px 5px;border-radius:4px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cal-more{font-size:10px;color:var(--text3);margin-top:2px}
+.cc-aniv{background:#e3f5e1;color:#2a7a42}.cc-casa{background:#d9f0ec;color:#0f6e63}.cc-prof{background:#e1ecfa;color:#1f5fae}
+.cc-hot{background:#ece3f7;color:#6a3d9a}.cc-com{background:#fcefd3;color:#a96608}.cc-fer{background:#fbe0dd;color:#b8321f}.cc-pers{background:#e8e8e8;color:#3d3d3d}
+.cal-chipf{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid transparent;user-select:none}
+.cal-chipf.off{background:var(--surface)!important;color:var(--text3)!important;border-color:var(--border);text-decoration:line-through}
+.cal-it{display:flex;gap:10px;padding:10px 12px;border-bottom:1px solid var(--border)}
+.cal-it:last-child{border-bottom:none}
+.cal-d{width:38px;flex-shrink:0;text-align:center;border-radius:7px;background:var(--surface2);border:1px solid var(--border);padding:3px 0;line-height:1.1}
+.cal-d b{display:block;font-size:16px;font-family:'DM Mono',monospace}
+.cal-d small{font-size:9.5px;color:var(--text3);text-transform:uppercase}
+.cal-nm{font-size:13px;font-weight:500;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.cal-quem{font-size:12px;color:var(--text2);margin-top:3px}
+.cal-dica{font-size:11.5px;color:var(--text3);margin-top:3px;font-style:italic}
+.cal-camp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;background:var(--verde-ll);border:1px solid var(--border);border-radius:var(--radius);font-size:12.5px;color:var(--text2)}
 .pipe-wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:10px;align-items:stretch;flex:1;min-height:0}
 #page-pipeline.active{display:flex;flex-direction:column;height:calc(100vh - 54px - 52px);min-height:420px}
 #page-pipeline .sh{flex-shrink:0;margin-bottom:10px}
@@ -309,6 +336,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="ni" data-page="pipeline" onclick="navTo(this)"><span class="ic">◷</span>Vagas</div>
     <div class="ni" data-page="matriz" onclick="navTo(this)"><span class="ic">◫</span>Matriz de Quadro</div>
     <div class="ni" data-page="ferias" onclick="navTo(this)"><span class="ic">🏖</span>Férias</div>
+    <div class="ni" data-page="calendario" onclick="navTo(this)"><span class="ic">&#9638;</span>Calendário</div>
     <div class="ni" data-page="documentos" onclick="navTo(this)"><span class="ic">📄</span>Documentos</div>
     <div class="ni" data-page="epi" onclick="navTo(this)"><span class="ic">🦺</span>Fichas de EPI</div>
     <div class="ni" data-page="desligados" onclick="navTo(this)"><span class="ic">📦</span>Histórico de Desligados</div>
@@ -340,7 +368,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
       <div class="card"><div class="card-hdr"><span class="card-title">Contratos de experiência (45 e 90 dias)</span><button class="btn btn-s btn-sm" onclick="abrirAvalExp()">📄 Gerar avaliação (PDF)</button></div><div class="card-body" id="dash-contratos" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div class="g2 mt4">
         <div class="card">
-          <div class="card-hdr"><span class="card-title">Aniversários do mês</span></div>
+          <div class="card-hdr"><span class="card-title">Aniversários do mês</span><button class="btn btn-s btn-sm" onclick="navTo(document.querySelector('[data-page=calendario]'))">Abrir calendário</button></div>
           <div class="card-body" id="dash-aniv" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
         <div class="card">
@@ -485,6 +513,31 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     </div>
 
     <!-- DOCUMENTOS -->
+    <div class="page" id="page-calendario">
+      <div class="sh">
+        <div class="shl">
+          <button class="btn btn-s btn-sm" onclick="calMes(-1)">&lsaquo;</button>
+          <div id="cal-titulo" style="font-weight:600;font-size:15px;min-width:150px;text-align:center"></div>
+          <button class="btn btn-s btn-sm" onclick="calMes(1)">&rsaquo;</button>
+          <button class="btn btn-s btn-sm" onclick="calHoje()">Hoje</button>
+          <select id="cal-setor" style="width:170px" onchange="CAL.dia=0;renderCalendario()"><option value="">Todos os setores</option></select>
+        </div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-s btn-sm" onclick="calCopiarMes()">Copiar lista do mês</button>
+          <button class="btn btn-p btn-sm" onclick="calAbrirPers()">+ Data personalizada</button>
+        </div>
+      </div>
+      <div id="cal-filtros" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px"></div>
+      <div id="cal-camp"></div>
+      <div class="cal-wrap">
+        <div class="card" style="overflow:hidden"><div class="cal-grid" id="cal-grid"></div></div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title" id="cal-ag-t">Datas do mês</span><button class="btn btn-s btn-sm" id="cal-ag-x" style="display:none" onclick="CAL.dia=0;renderCalendario()">Ver o mês inteiro</button></div>
+          <div id="cal-agenda" style="max-height:calc(100vh - 260px);overflow:auto"></div>
+        </div>
+      </div>
+    </div>
+
     <div class="page" id="page-documentos">
       <div class="sh">
         <div class="shl">
@@ -1245,6 +1298,25 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
   </div>
 </div>
 
+<!-- MODAL: DATA PERSONALIZADA DO CALENDÁRIO -->
+<div class="mo" id="m-cal-pers">
+  <div class="md" style="max-width:480px">
+    <div class="mh"><div class="mt">Data personalizada</div><button class="mc" onclick="fMo('m-cal-pers')">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fgr full"><label>Nome da data *</label><input type="text" id="cp-nome" placeholder="Ex: Dia da Camareira, aniversário do hotel, treinamento..."></div>
+        <div class="fgr"><label>Data *</label><input type="date" id="cp-data"></div>
+        <div class="fgr"><label>Repetir</label><select id="cp-anual"><option value="1">Todos os anos</option><option value="0">Somente neste ano</option></select></div>
+        <div class="fgr full"><label>Ideia de ação (opcional)</label><input type="text" id="cp-dica" placeholder="Ex: Café da manhã especial para a equipe"></div>
+      </div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-s" onclick="fMo('m-cal-pers')">Cancelar</button>
+      <button class="btn btn-p" onclick="calSalvarPers()">Salvar</button>
+    </div>
+  </div>
+</div>
+
 <!-- MODAL FÉRIAS: REGISTRAR GOZADAS ANTES DO SISTEMA -->
 <div class="mo" id="m-fer-quit">
   <div class="md" style="max-width:520px">
@@ -1951,7 +2023,7 @@ function atualizarHora(){
 setInterval(atualizarHora,15000);atualizarHora();
 
 /* ===== NAVEGAÇÃO ===== */
-const PT={dashboard:'Dashboard',colaboradores:'Colaboradores',pipeline:'Vagas',matriz:'Matriz de Quadro',ferias:'Controle de Férias',documentos:'Documentos',epi:'Fichas de EPI',desligados:'Histórico de Desligados',organograma:'Organograma',configuracoes:'Configurações'};
+const PT={dashboard:'Dashboard',colaboradores:'Colaboradores',pipeline:'Vagas',matriz:'Matriz de Quadro',ferias:'Controle de Férias',calendario:'Calendário',documentos:'Documentos',epi:'Fichas de EPI',desligados:'Histórico de Desligados',organograma:'Organograma',configuracoes:'Configurações'};
 function navTo(el){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   el.classList.add('active');
@@ -1964,6 +2036,7 @@ function navTo(el){
   else if(pg==='pipeline')renderPipeline();
   else if(pg==='matriz')renderMatriz();
   else if(pg==='ferias')renderFerias();
+  else if(pg==='calendario')renderCalendario();
   else if(pg==='documentos')renderDocumentos();
   else if(pg==='epi')renderEPI();
   else if(pg==='desligados')renderDesligados();
@@ -5154,6 +5227,258 @@ function renderDashExperiencia(colabs){
       +'<div style="flex:1;min-width:190px"><div style="font-size:13px;font-weight:500">'+esc(x.c.nome)+(x.prorr?' <span class="badge b-bl" style="font-size:9px">Prorrogado</span>':'')+'</div><div class="tsm tmut">'+esc(x.c.cargo||'—')+' · '+esc(x.c.setor||'—')+' · '+txt+'</div></div>'
       +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhum colaborador em contrato de experiência</div>';
+}
+
+/* ===== CALENDÁRIO (aniversários + datas de endomarketing) ===== */
+var CAL={ano:new Date().getFullYear(),mes:new Date().getMonth(),dia:0,off:{},ev:[]};
+var CAL_T={
+  aniv:['Aniversário','cc-aniv'],casa:['Tempo de casa','cc-casa'],prof:['Dia da profissão','cc-prof'],
+  hot:['Hotelaria e turismo','cc-hot'],com:['Comemorativa','cc-com'],fer:['Feriado','cc-fer'],pers:['Personalizada','cc-pers']
+};
+var CAL_MESES=['Janeiro','Fevereiro','Março','Abril','Maio','Junho','Julho','Agosto','Setembro','Outubro','Novembro','Dezembro'];
+var CAL_DOW=['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'];
+var CAL_CAMP={0:['Janeiro Branco','saúde mental'],1:['Fevereiro Roxo e Laranja','conscientização sobre Alzheimer, lúpus e leucemia'],4:['Maio Amarelo','segurança no trânsito'],5:['Junho Vermelho','doação de sangue'],8:['Setembro Amarelo','valorização da vida e saúde mental'],9:['Outubro Rosa','prevenção do câncer de mama'],10:['Novembro Azul','saúde do homem e prevenção do câncer de próstata'],11:['Dezembro Vermelho','prevenção ao HIV/aids']};
+var CAL_DICA={
+  prof:'Homenagem no briefing, mensagem no mural ou grupo e um mimo simples (lanche ou cartão assinado pela gerência).',
+  hot:'Mensagem da gerência para toda a equipe, foto da equipe e momento de confraternização no turno.',
+  com:'Mensagem no mural e ação simples de reconhecimento para a equipe.',
+  fer:'Conferir escala e comunicar equipe e hóspedes com antecedência.'
+};
+var CAL_RX={
+  gov:/camareir|governan|limpeza|servicos gerais|zelador|lavander|rouparia/,
+  rec:/recepcion|concierge|guest|reserva|bagagist|mensageir/,
+  coz:/cozinh|chef|copeir|confeit|padeir|pasteleir|steward/,
+  sal:/garcom|garcon|maitre|chefe de fila|barman|bartender|sommelier|salao/,
+  man:/manuten|eletric|encanad|pintor|mecanic|carpint|marceneir|serralh|soldador|jardin/,
+  port:/porteiro|vigia|seguranca|vigilante/,
+  mot:/motorista|manobrista|valet/,
+  adm:/gerente|administr|supervis|coordenad/,
+  sec:/secretar|assistente|auxiliar administrativo/,
+  ven:/vend|comercial|reservas/,
+  rh:/\brh\b|recursos humanos|departamento pessoal|\bdp\b/
+};
+var CAL_SET={gov:['governanca'],rec:['recepcao'],coz:['a&b cozinha'],sal:['a&b salao'],man:['manutencao']};
+/* [mês, dia, nome, tipo, quem, ideia] */
+var CAL_FIXAS=[
+  [1,1,'Confraternização Universal','fer','todos','Feriado nacional. Planejar escala e mensagem de Feliz Ano Novo à equipe.'],
+  [1,2,'Dia do Confeiteiro','prof','coz'],
+  [2,11,'Dia do Zelador','prof','gov'],
+  [2,22,'Dia do Auxiliar de Serviços Gerais','prof','gov','Não há data oficial do Dia da Camareira: esta data é usada por muitos hotéis para homenagear camareiras e auxiliares de limpeza. Cadastre a data própria do hotel em "Data personalizada", se preferir.'],
+  [3,8,'Dia Internacional da Mulher','com','mulheres','Homenagem às colaboradoras: cartão, flor ou mimo e mensagem da gerência.'],
+  [3,19,'Dia do Carpinteiro e do Marceneiro','prof','man'],
+  [3,20,'Dia Internacional da Felicidade','com','todos','Ação leve de bem-estar: mensagem positiva e café da tarde para a equipe.'],
+  [4,21,'Tiradentes','fer','todos'],
+  [4,23,'Dia do Serralheiro','prof','man'],
+  [4,28,'Dia Mundial da Segurança e Saúde no Trabalho','com','todos','Boa data para ação de segurança com a CIPA: orientação de EPI, ergonomia e prevenção de acidentes.'],
+  [5,1,'Dia do Trabalhador','fer','todos','Mensagem de reconhecimento da gerência à equipe.'],
+  [5,10,'Dia do Cozinheiro(a)','prof','coz'],
+  [5,13,'Dia Nacional do Chefe de Cozinha','prof','coz'],
+  [5,15,'Dia Internacional da Família','com','filhos','Ação para colaboradores com filhos: mensagem, foto da família no mural ou brinde.'],
+  [6,3,'Dia do Profissional de Recursos Humanos','prof','rh'],
+  [6,9,'Dia do Porteiro','prof','port'],
+  [6,12,'Dia dos Namorados','com','todos'],
+  [6,24,'São João (festa junina)','com','todos','Festa junina interna com comidas típicas e caracterização da equipe.'],
+  [7,8,'Dia do Panificador','prof','coz'],
+  [7,20,'Dia do Amigo','com','todos','Ação de integração entre setores: amigo secreto, foto em dupla ou café de integração.'],
+  [7,25,'Dia do Motorista','prof','mot'],
+  [7,26,'Dia do Recepcionista','prof','rec','Data divulgada em calendários de profissões (Federação Nacional dos Recepcionistas). Confirme se vai adotá-la na rede.'],
+  [7,26,'Dia dos Avós','com','todos'],
+  [8,11,'Dia do Garçom','prof','sal'],
+  [8,31,'Dia do Nutricionista','prof','coz'],
+  [9,7,'Independência do Brasil','fer','todos'],
+  [9,9,'Dia do Administrador','prof','adm'],
+  [9,23,'Dia do Soldador','prof','man'],
+  [9,27,'Dia Mundial do Turismo','hot','todos','Data do setor: mensagem da gerência e destaque para o papel de cada área na experiência do hóspede.'],
+  [9,27,'Dia do Encanador','prof','man'],
+  [9,30,'Dia da Secretária','prof','sec'],
+  [10,1,'Dia do Vendedor','prof','ven'],
+  [10,1,'Dia Internacional do Café','com','todos','Café especial no refeitório ou na copa da equipe.'],
+  [10,4,'Dia do Barman','prof','sal'],
+  [10,12,'Dia das Crianças e Nossa Senhora Aparecida','fer','filhos','Feriado nacional. Lembrança para colaboradores com filhos.'],
+  [10,15,'Dia do Professor','com','todos','Reconhecimento aos instrutores e líderes que treinam a equipe.'],
+  [10,17,'Dia do Eletricista','prof','man'],
+  [10,18,'Dia do Pintor','prof','man'],
+  [10,20,'Dia Internacional do Chef','prof','coz'],
+  [11,2,'Finados','fer','todos'],
+  [11,9,'Dia do Hoteleiro e do Restauranteiro','hot','todos','Principal data do setor: homenagem a toda a equipe (camareiras, recepcionistas, cozinha, salão, manutenção e gestão), com mensagem da diretoria, foto da equipe e confraternização.'],
+  [11,15,'Proclamação da República','fer','todos'],
+  [11,19,'Dia Internacional do Homem','com','homens','Mensagem e pequeno mimo aos colaboradores.'],
+  [11,20,'Consciência Negra','fer','todos'],
+  [11,27,'Dia do Técnico de Segurança do Trabalho','prof','nenhum'],
+  [12,15,'Aniversário de Gramado','hot','todos','Emancipação em 15/12/1954. Ação de pertencimento com a equipe e a cidade.'],
+  [12,15,'Dia do Jardineiro','prof','man'],
+  [12,20,'Dia do Mecânico','prof','man'],
+  [12,24,'Véspera de Natal','com','todos','Mensagem de Natal, ceia ou lembrança para a equipe de plantão.'],
+  [12,25,'Natal','fer','todos'],
+  [12,31,'Réveillon','com','todos','Confraternização de fim de ano e agradecimento da gerência pelos resultados.']
+];
+function calNorm(s){return String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
+function calPascoa(y){
+  var a=y%19,b=Math.floor(y/100),c=y%100,d=Math.floor(b/4),e=b%4,f=Math.floor((b+8)/25),g=Math.floor((b-f+1)/3),
+      h=(19*a+b-d-g+15)%30,i=Math.floor(c/4),k=c%4,l=(32+2*e+2*i-h-k)%7,m=Math.floor((a+11*h+22*l)/451),
+      mes=Math.floor((h+l-7*m+114)/31),dia=((h+l-7*m+114)%31)+1;
+  return new Date(y,mes-1,dia);
+}
+function calAddD(dt,n){var d=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()+n);return d;}
+function calNth(y,m,dow,n){var d=new Date(y,m,1);var off=(dow-d.getDay()+7)%7;return new Date(y,m,1+off+(n-1)*7);}
+function calMoveis(y){
+  var p=calPascoa(y),L=[];
+  function add(dt,nome,tipo,quem,dica){L.push([dt.getMonth()+1,dt.getDate(),nome,tipo,quem,dica]);}
+  add(calAddD(p,-47),'Carnaval (ponto facultativo)','fer','todos','Confirmar escala e movimento de hóspedes no feriado prolongado.');
+  add(calAddD(p,-2),'Sexta-feira Santa','fer','todos','Feriado nacional.');
+  add(p,'Páscoa','com','todos','Ação de Páscoa para a equipe: ovo ou chocolate e mensagem da gerência.');
+  add(calAddD(p,60),'Corpus Christi (ponto facultativo)','fer','todos');
+  add(calNth(y,4,0,2),'Dia das Mães','com','maes','Homenagem às mães da equipe: cartão, flor ou mimo e mensagem da gerência.');
+  add(calNth(y,7,0,2),'Dia dos Pais','com','pais','Homenagem aos pais da equipe: mensagem da gerência e pequeno mimo.');
+  add(calNth(y,9,5,1),'Dia Mundial do Sorriso','com','todos');
+  return L;
+}
+function calQuemColabs(key,colabs){
+  if(key==='nenhum') return [];
+  if(key==='todos') return colabs;
+  if(key==='mulheres') return colabs.filter(function(c){return c.sexo==='feminino';});
+  if(key==='homens') return colabs.filter(function(c){return c.sexo==='masculino';});
+  if(key==='maes') return colabs.filter(function(c){return c.sexo==='feminino'&&c.filhos==='sim';});
+  if(key==='pais') return colabs.filter(function(c){return c.sexo==='masculino'&&c.filhos==='sim';});
+  if(key==='filhos') return colabs.filter(function(c){return c.filhos==='sim';});
+  var rx=CAL_RX[key]; if(!rx) return [];
+  var sets=CAL_SET[key]||[];
+  return colabs.filter(function(c){return rx.test(calNorm(c.cargo))||sets.indexOf(calNorm(c.setor))>=0;});
+}
+function calCustom(){try{return JSON.parse(localStorage.getItem('dp_cal_custom')||'[]')||[];}catch(e){return [];}}
+function calSaveCustom(L){try{localStorage.setItem('dp_cal_custom',JSON.stringify(L));}catch(e){}}
+function calColabs(){
+  var f=(document.getElementById('cal-setor')||{}).value||'';
+  return gD('colabs').filter(function(c){return c.status!=='desligado'&&(!f||c.setor===f);});
+}
+function calEventos(ano,mes){
+  var colabs=calColabs(), todos=gD('colabs').filter(function(c){return c.status!=='desligado';}), ev=[];
+  var setorF=(document.getElementById('cal-setor')||{}).value||'';
+  var base=CAL_FIXAS.concat(calMoveis(ano));
+  base.forEach(function(e){
+    if(e[0]!==mes+1) return;
+    var q=calQuem(e[4],todos,setorF);
+    ev.push({dia:e[1],nome:e[2],tipo:e[3],quemKey:e[4],quem:q.lista,semSexo:q.semSexo,dica:e[5]||CAL_DICA[e[3]]||''});
+  });
+  calCustom().forEach(function(p){
+    var pa=String(p.d||'').split('-'); if(pa.length<3) return;
+    if(parseInt(pa[1],10)!==mes+1) return;
+    if(!p.anual&&parseInt(pa[0],10)!==ano) return;
+    ev.push({dia:parseInt(pa[2],10),nome:p.nome,tipo:'pers',quemKey:'nenhum',quem:[],dica:p.dica||'',custom:p.id});
+  });
+  colabs.forEach(function(c){
+    if(c.aniv){
+      var a=c.aniv.split('-'); if(parseInt(a[1],10)===mes+1){
+        var idade=ano-parseInt(a[0],10);
+        ev.push({dia:parseInt(a[2],10),nome:c.nome,tipo:'aniv',quemKey:'colab',quem:[c],sub:(c.cargo||'—')+' · '+(c.setor||'—')+(idade>0&&idade<100?' · '+idade+' anos':'')});
+      }
+    }
+    if(c.adm){
+      var d=c.adm.split('-'); if(parseInt(d[1],10)===mes+1){
+        var anos=ano-parseInt(d[0],10);
+        if(anos>=1) ev.push({dia:parseInt(d[2],10),nome:c.nome,tipo:'casa',quemKey:'colab',quem:[c],sub:(c.cargo||'—')+' · '+(c.setor||'—')+' · '+anos+(anos===1?' ano':' anos')+' de casa'});
+      }
+    }
+  });
+  var ordem={fer:0,hot:1,com:2,prof:3,pers:4,aniv:5,casa:6};
+  ev.sort(function(a,b){return a.dia-b.dia||(ordem[a.tipo]-ordem[b.tipo])||String(a.nome).localeCompare(String(b.nome));});
+  return ev;
+}
+function calQuem(key,todos,setorF){
+  var l=calQuemColabs(key,todos);
+  if(setorF) l=l.filter(function(c){return c.setor===setorF;});
+  var semSexo=0;
+  if(key==='mulheres'||key==='homens'||key==='maes'||key==='pais') semSexo=todos.filter(function(c){return !c.sexo&&(!setorF||c.setor===setorF);}).length;
+  return {lista:l,semSexo:semSexo};
+}
+function renderCalendario(){
+  var sel=document.getElementById('cal-setor');
+  if(sel&&sel.options.length<=1){
+    var v=sel.value; gSetores().forEach(function(s){var o=document.createElement('option');o.value=s;o.textContent=s;sel.appendChild(o);}); sel.value=v;
+  }
+  document.getElementById('cal-titulo').textContent=CAL_MESES[CAL.mes]+' de '+CAL.ano;
+  // filtros por tipo
+  document.getElementById('cal-filtros').innerHTML=Object.keys(CAL_T).map(function(k){
+    return '<span class="cal-chipf '+CAL_T[k][1]+(CAL.off[k]?' off':'')+'" onclick="calTipo(\''+k+'\')">'+CAL_T[k][0]+'</span>';
+  }).join('');
+  var camp=CAL_CAMP[CAL.mes];
+  document.getElementById('cal-camp').innerHTML=camp?'<div class="cal-camp"><b>'+esc(camp[0])+'</b><span>campanha do mês: '+esc(camp[1])+'. Aproveite para uma ação de bem-estar com a equipe.</span></div>':'';
+  var evAll=calEventos(CAL.ano,CAL.mes);
+  var ev=evAll.filter(function(e){return !CAL.off[e.tipo];});
+  CAL.ev=ev;
+  var hj=new Date(), ehMes=(hj.getFullYear()===CAL.ano&&hj.getMonth()===CAL.mes);
+  var primeiro=new Date(CAL.ano,CAL.mes,1).getDay(), nd=new Date(CAL.ano,CAL.mes+1,0).getDate();
+  var cel=Math.ceil((primeiro+nd)/7)*7, h=CAL_DOW.map(function(d){return '<div class="cal-dow">'+d+'</div>';}).join('');
+  for(var i=0;i<cel;i++){
+    var dia=i-primeiro+1;
+    if(dia<1||dia>nd){h+='<div class="cal-cell out"></div>';continue;}
+    var es=ev.filter(function(e){return e.dia===dia;});
+    var chips=es.slice(0,3).map(function(e){return '<div class="cal-chip '+CAL_T[e.tipo][1]+'" title="'+esc(e.nome)+'">'+esc(e.tipo==='aniv'?e.nome.split(' ')[0]+' '+(e.nome.split(' ').slice(-1)[0]!==e.nome.split(' ')[0]?e.nome.split(' ').slice(-1)[0][0]+'.':''):e.tipo==='casa'?e.nome.split(' ')[0]+' (casa)':e.nome)+'</div>';}).join('');
+    var mais=es.length>3?'<div class="cal-more">+'+(es.length-3)+' mais</div>':'';
+    h+='<div class="cal-cell'+(ehMes&&hj.getDate()===dia?' hj':'')+(CAL.dia===dia?' sel':'')+'" onclick="calDia('+dia+')"><div class="cal-n"><span>'+dia+'</span></div>'+chips+mais+'</div>';
+  }
+  document.getElementById('cal-grid').innerHTML=h;
+  // agenda
+  var lista=CAL.dia?ev.filter(function(e){return e.dia===CAL.dia;}):ev;
+  document.getElementById('cal-ag-t').textContent=CAL.dia?('Dia '+CAL.dia+' de '+CAL_MESES[CAL.mes]):('Datas de '+CAL_MESES[CAL.mes]);
+  document.getElementById('cal-ag-x').style.display=CAL.dia?'':'none';
+  document.getElementById('cal-agenda').innerHTML=lista.map(function(e){
+    var idx=CAL.ev.indexOf(e), dt=new Date(CAL.ano,CAL.mes,e.dia), badge='<span class="badge '+CAL_T[e.tipo][1]+'">'+CAL_T[e.tipo][0]+'</span>';
+    var q='';
+    if(e.tipo==='aniv'||e.tipo==='casa'){ q='<div class="tsm tmut">'+esc(e.sub)+'</div>'; }
+    else if(e.quem&&e.quem.length){
+      var nomes=e.quem.slice(0,8).map(function(c){return esc(c.nome);}).join(', ');
+      q='<div class="cal-quem"><b>Quem homenagear ('+e.quem.length+'):</b> '+nomes+(e.quem.length>8?' e mais '+(e.quem.length-8):'')+'</div>';
+      if(e.semSexo) q+='<div class="tsm tmut">'+e.semSexo+' colaborador(es) sem o campo Sexo preenchido; complete o cadastro para a lista ficar completa.</div>';
+    } else if(e.quemKey==='mulheres'||e.quemKey==='homens'||e.quemKey==='maes'||e.quemKey==='pais'){
+      q='<div class="tsm tmut">Nenhum colaborador identificado'+(e.semSexo?' ('+e.semSexo+' sem o campo Sexo preenchido)':'')+'.</div>';
+    }
+    var dica=e.dica?'<div class="cal-dica">'+esc(e.dica)+'</div>':'';
+    var acoes='';
+    if(e.quem&&e.quem.length>0&&e.tipo!=='aniv'&&e.tipo!=='casa') acoes+='<button class="btn btn-s btn-sm" style="margin-top:6px" onclick="calCopiarEv('+idx+')">Copiar nomes</button> ';
+    if(e.custom) acoes+='<button class="btn btn-s btn-sm" style="margin-top:6px;color:var(--red)" onclick="calRemoverPers(\''+esc(e.custom)+'\')">Remover</button>';
+    return '<div class="cal-it"><div class="cal-d"><b>'+String(e.dia).padStart(2,'0')+'</b><small>'+CAL_DOW[dt.getDay()]+'</small></div><div style="flex:1;min-width:0"><div class="cal-nm">'+esc(e.nome)+' '+badge+'</div>'+q+dica+acoes+'</div></div>';
+  }).join('')||'<div class="tsm tmut" style="padding:16px">Nenhuma data neste '+(CAL.dia?'dia':'mês')+' com os filtros atuais.</div>';
+}
+function calMes(n){CAL.mes+=n;if(CAL.mes<0){CAL.mes=11;CAL.ano--;}if(CAL.mes>11){CAL.mes=0;CAL.ano++;}CAL.dia=0;renderCalendario();}
+function calHoje(){var h=new Date();CAL.ano=h.getFullYear();CAL.mes=h.getMonth();CAL.dia=h.getDate();renderCalendario();}
+function calDia(d){CAL.dia=(CAL.dia===d)?0:d;renderCalendario();}
+function calTipo(k){CAL.off[k]=!CAL.off[k];CAL.dia=0;renderCalendario();}
+function calCopiar(txt){
+  if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(txt).then(function(){toast('Copiado.');},function(){toast('Não foi possível copiar.',true);});}
+  else{var t=document.createElement('textarea');t.value=txt;document.body.appendChild(t);t.select();try{document.execCommand('copy');toast('Copiado.');}catch(e){toast('Não foi possível copiar.',true);}t.remove();}
+}
+function calCopiarEv(i){
+  var e=CAL.ev[i]; if(!e) return;
+  var dd=String(e.dia).padStart(2,'0')+'/'+String(CAL.mes+1).padStart(2,'0');
+  calCopiar(dd+' - '+e.nome+'\n'+e.quem.map(function(c){return c.nome+' ('+(c.cargo||'—')+', '+(c.setor||'—')+')';}).join('\n'));
+}
+function calCopiarMes(){
+  var L=CAL.ev.map(function(e){
+    var dd=String(e.dia).padStart(2,'0')+'/'+String(CAL.mes+1).padStart(2,'0');
+    var t=CAL_T[e.tipo][0];
+    return dd+' - '+e.nome+' ['+t+']'+((e.tipo==='aniv'||e.tipo==='casa')&&e.sub?' - '+e.sub:'');
+  });
+  calCopiar(CAL_MESES[CAL.mes]+' de '+CAL.ano+'\n'+L.join('\n'));
+}
+function calAbrirPers(){
+  document.getElementById('cp-nome').value='';document.getElementById('cp-dica').value='';
+  document.getElementById('cp-anual').value='1';
+  var d=CAL.dia||1; document.getElementById('cp-data').value=CAL.ano+'-'+String(CAL.mes+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+  aMo('m-cal-pers');
+}
+function calSalvarPers(){
+  var nome=document.getElementById('cp-nome').value.trim(), d=document.getElementById('cp-data').value;
+  if(!nome||!d){toast('Informe o nome e a data.',true);return;}
+  var L=calCustom(); L.push({id:'p'+Date.now(),d:d,anual:document.getElementById('cp-anual').value==='1',nome:nome,dica:document.getElementById('cp-dica').value.trim()});
+  calSaveCustom(L); fMo('m-cal-pers');
+  var pa=d.split('-'); CAL.ano=parseInt(pa[0],10); CAL.mes=parseInt(pa[1],10)-1; CAL.dia=0;
+  renderCalendario(); toast('Data adicionada ao calendário.');
+}
+function calRemoverPers(id){
+  conf('Remover esta data personalizada?',function(){
+    calSaveCustom(calCustom().filter(function(p){return p.id!==id;})); renderCalendario(); toast('Data removida.');
+  },'Remover');
 }
 
 /* ===== INIT ===== */
