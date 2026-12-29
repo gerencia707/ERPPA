@@ -166,6 +166,22 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 .cal-quem{font-size:12px;color:var(--text2);margin-top:3px}
 .cal-dica{font-size:11.5px;color:var(--text3);margin-top:3px;font-style:italic}
 .cal-camp{display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;margin-bottom:10px;background:var(--verde-ll);border:1px solid var(--border);border-radius:var(--radius);font-size:12.5px;color:var(--text2)}
+#m-docs-ger input[type=checkbox]{width:16px;height:16px;flex:none;margin:0;padding:0;accent-color:var(--verde)}
+.dg-tipos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.dg-chk{display:flex;gap:9px;align-items:flex-start;padding:9px 10px;border:1px solid var(--border);border-radius:var(--radius);cursor:pointer;background:var(--surface2)}
+.dg-chk span{display:flex;flex-direction:column;gap:2px;font-size:13px;color:var(--text)}
+.dg-chk small{font-size:11px;color:var(--text3);font-weight:400;line-height:1.3}
+.dg-bar{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dg-lista{max-height:250px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius)}
+.dg-row{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid var(--border);cursor:pointer}
+.dg-row:last-child{border-bottom:none}
+.dg-row .nm{flex:1;min-width:0}
+.dg-row .nm b{font-weight:500;font-size:13px}
+.dg-row .nm small{display:block;font-size:11.5px;color:var(--text3);margin-top:1px}
+.dg-row .tg{display:flex;gap:4px;flex-shrink:0}
+.dg-epi-item{display:flex;gap:8px;align-items:flex-start;padding:2px 0;font-size:12.5px;cursor:pointer}
+.dg-epi-item input{margin-top:2px!important}
+@media(max-width:700px){.dg-tipos{grid-template-columns:1fr}}
 .pipe-wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:10px;align-items:stretch;flex:1;min-height:0}
 #page-pipeline.active{display:flex;flex-direction:column;height:calc(100vh - 54px - 52px);min-height:420px}
 #page-pipeline .sh{flex-shrink:0;margin-bottom:10px}
@@ -1248,24 +1264,22 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 
 <!-- MODAL: GERAR DOCUMENTOS EM PDF -->
 <div class="mo" id="m-docs-ger">
-  <div class="md" style="max-width:680px">
+  <div class="md" style="max-width:720px">
     <div class="mh"><div class="mt">Gerar documentos em PDF</div><button class="mc" onclick="fMo('m-docs-ger')">✕</button></div>
     <div class="mb">
-      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:13px">
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="dg-t-uniforme" checked onchange="dgRender()"> Termo de Uniforme <span class="tsm tmut">(Governança, A&amp;B, Recepção, Manutenção)</span></label>
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="dg-t-cracha" checked onchange="dgRender()"> Termo de Crachá <span class="tsm tmut">(A&amp;B Salão, Recepção, Governança, Manutenção)</span></label>
-        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="dg-t-epi" checked onchange="dgRender()"> Ficha de EPI <span class="tsm tmut">(A&amp;B Cozinha, Governança, Manutenção)</span></label>
+      <div class="dg-tipos">
+        <label class="dg-chk"><input type="checkbox" id="dg-t-uniforme" checked onchange="dgRender()"><span><b>Termo de Uniforme</b><small>Governança, A&amp;B, Recepção e Manutenção</small></span></label>
+        <label class="dg-chk"><input type="checkbox" id="dg-t-cracha" checked onchange="dgRender()"><span><b>Termo de Crachá</b><small>A&amp;B Salão, Recepção, Governança e Manutenção</small></span></label>
+        <label class="dg-chk"><input type="checkbox" id="dg-t-epi" checked onchange="dgRender()"><span><b>Ficha de EPI</b><small>A&amp;B Cozinha, Governança e Manutenção</small></span></label>
       </div>
-      <div class="fg">
-        <div class="fgr"><label>Setor</label><select id="dg-setor" onchange="dgToggleTodos(true)"></select></div>
-        <div class="fgr"><label>Gestor que aparece no termo de uniforme</label><input type="text" id="dg-gestor"></div>
-      </div>
-      <div style="display:flex;gap:8px;margin:12px 0 6px;align-items:center;flex-wrap:wrap">
+      <div class="fgr"><label>Setor</label><select id="dg-setor" onchange="dgSetor()"></select></div>
+      <div class="tsm tmut">O gestor que aparece no termo de uniforme é o líder do setor de cada colaborador; se o setor não tiver líder, o mais alto na hierarquia.</div>
+      <div class="dg-bar">
         <button class="btn btn-s btn-sm" onclick="dgToggleTodos(true)">Marcar todos</button>
         <button class="btn btn-s btn-sm" onclick="dgToggleTodos(false)">Limpar</button>
         <span class="tsm tmut" id="dg-resumo"></span>
       </div>
-      <div id="dg-lista" style="max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius)"></div>
+      <div id="dg-lista" class="dg-lista"></div>
       <div id="dg-epi" style="display:none"></div>
     </div>
     <div class="mf">
@@ -5063,6 +5077,28 @@ function epiPendencias(){
 
 /* ---- Gerador de documentos (modal) ---- */
 var DG={ids:new Set(),epi:{}};
+/* ---- Gestor responsável (líder do setor; sem líder, o mais alto na hierarquia) ---- */
+function gestorGeral(){ try{ return localStorage.getItem('dp_gestor_termo')||'Eduardo Rohden'; }catch(e){ return 'Eduardo Rohden'; } }
+function gestorDe(c){
+  var ativos=gD('colabs').filter(function(x){ return x.status!=='desligado'&&x.id!==c.id; });
+  var meu=nivelCargo(c.cargo);
+  function pick(lista){
+    if(!lista.length) return null;
+    // exclui quem está igual ou abaixo do colaborador (nunca é gestor de quem está acima)
+    var acima=lista.filter(function(x){ var nv=nivelCargo(x.cargo); return x.lider==='sim'?(nv<=meu||meu===99):(nv<meu); });
+    if(c.lider==='sim') acima=acima.filter(function(x){ return nivelCargo(x.cargo)<meu; });
+    if(!acima.length) return null;
+    acima.sort(function(a,b){
+      var la=a.lider==='sim'?0:1, lb=b.lider==='sim'?0:1;
+      return la-lb||(nivelCargo(a.cargo)-nivelCargo(b.cargo))||String(a.adm||'9999').localeCompare(String(b.adm||'9999'))||a.nome.localeCompare(b.nome);
+    });
+    return acima[0];
+  }
+  var setor=normCargo(c.setor);
+  var g=pick(ativos.filter(function(x){ return normCargo(x.setor)===setor; }));
+  if(!g&&setor.indexOf('a&b')===0) g=pick(ativos.filter(function(x){ return normCargo(x.setor).indexOf('a&b')===0; }));
+  return g?g.nome:gestorGeral();
+}
 function _dgAtivos(){ return gD('colabs').filter(function(c){ return c.status!=='desligado'&&(docAplica('uniforme',c)||docAplica('cracha',c)||docAplica('epi',c)); }).sort(function(a,b){ return (a.setor||'').localeCompare(b.setor||'')||a.nome.localeCompare(b.nome); }); }
 function abrirDocsGer(idsPre,tiposPre,setorPre){
   var todos=_dgAtivos();
@@ -5073,27 +5109,27 @@ function abrirDocsGer(idsPre,tiposPre,setorPre){
   var sel=document.getElementById('dg-setor');
   sel.innerHTML='<option value="">Todos os setores</option>'+setores.map(function(s){ return '<option value="'+esc(s)+'">'+esc(s)+'</option>'; }).join('');
   sel.value=setorPre||'';
-  document.getElementById('dg-gestor').value=(function(){ try{ return localStorage.getItem('dp_gestor_termo')||'Eduardo Rohden'; }catch(e){ return 'Eduardo Rohden'; } })();
   if(!(idsPre&&idsPre.length)) _dgVisiveis().forEach(function(c){ DG.ids.add(c.id); });
   dgRender(); aMo('m-docs-ger');
 }
 function _dgTipos(){ var t=[]; ['uniforme','cracha','epi'].forEach(function(k){ if(document.getElementById('dg-t-'+k).checked) t.push(k); }); return t; }
 function _dgVisiveis(){ var s=document.getElementById('dg-setor').value; return _dgAtivos().filter(function(c){ return !s||c.setor===s; }); }
+function dgSetor(){ DG.ids=new Set(); _dgVisiveis().forEach(function(c){ DG.ids.add(c.id); }); dgRender(); }
 function dgToggleTodos(on){ _dgVisiveis().forEach(function(c){ if(on) DG.ids.add(c.id); else DG.ids.delete(c.id); }); dgRender(); }
 function dgMarca(id,on){ if(on) DG.ids.add(id); else DG.ids.delete(id); dgRender(true); }
 function dgEpiMarca(k,on){ DG.epi[k]=on; }
 function _dgEpiPadrao(chave,t){ if(epiNota(t,chave)) return false; if(chave.indexOf('Manutencionista|')===0) return chave==='Manutencionista|Dia a dia'; return true; }
 function _dgEpiOn(chave,t){ var k=chave+'#'+t.id; return (k in DG.epi)?DG.epi[k]:_dgEpiPadrao(chave,t); }
 function dgRender(soEpi){
-  var tipos=_dgTipos(), vis=_dgVisiveis();
+  var tipos=_dgTipos(), vis=_dgVisiveis(), visIds=new Set(vis.map(function(c){ return c.id; }));
   if(!soEpi){
     document.getElementById('dg-lista').innerHTML=vis.map(function(c){
       var tags=['uniforme','cracha','epi'].filter(function(k){ return tipos.indexOf(k)>-1&&docAplica(k,c); }).map(function(k){ return '<span class="badge b-gy" style="font-size:9px">'+({uniforme:'Uniforme',cracha:'Crachá',epi:'EPI'}[k])+'</span>'; }).join(' ');
-      return '<label style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" '+(DG.ids.has(c.id)?'checked':'')+' onchange="dgMarca(\''+c.id+'\',this.checked)"><span style="flex:1"><b style="font-weight:500">'+esc(c.nome)+'</b> <span class="tsm tmut">'+esc(c.cargo||'—')+' · '+esc(c.setor||'—')+'</span></span>'+(tags||'<span class="tsm tmut">sem documento neste filtro</span>')+'</label>';
+      return '<label class="dg-row"><input type="checkbox" '+(DG.ids.has(c.id)?'checked':'')+' onchange="dgMarca(\''+c.id+'\',this.checked)"><span class="nm"><b>'+esc(c.nome)+'</b><small>'+esc(c.cargo||'—')+' · '+esc(c.setor||'—')+(tipos.indexOf('uniforme')>-1&&docAplica('uniforme',c)?' · gestor: '+esc(gestorDe(c)):'')+'</small></span><span class="tg">'+(tags||'<span class="tsm tmut">sem documento neste filtro</span>')+'</span></label>';
     }).join('')||'<div class="tsm tmut" style="padding:10px">Nenhum colaborador nos setores com documento.</div>';
   }
   // itens de EPI por função
-  var box=document.getElementById('dg-epi'), sel=_dgAtivos().filter(function(c){ return DG.ids.has(c.id)&&docAplica('epi',c); });
+  var box=document.getElementById('dg-epi'), sel=vis.filter(function(c){ return DG.ids.has(c.id)&&docAplica('epi',c); });
   if(tipos.indexOf('epi')<0||!sel.length){ box.innerHTML=''; box.style.display='none'; }
   else {
     var fns=[]; sel.forEach(function(c){ var f=epiFuncaoDe(c); if(f&&fns.indexOf(f)<0) fns.push(f); });
@@ -5108,7 +5144,7 @@ function dgRender(soEpi){
         var its=epiItensChave(ch); if(!its.length) return; achou=true;
         if(ch.indexOf('|')>-1) h+='<div class="tsm" style="font-weight:600;margin:6px 0 2px">'+esc(ch.split('|')[1])+'</div>';
         its.forEach(function(t){ var nota=epiNota(t,ch);
-          h+='<label style="display:flex;gap:7px;align-items:flex-start;padding:2px 0;font-size:12.5px;cursor:pointer"><input type="checkbox" style="margin-top:2px" '+(_dgEpiOn(ch,t)?'checked':'')+' onchange="dgEpiMarca(\''+ch.replace(/'/g,"\\'")+'#'+t.id+'\',this.checked)"><span>'+esc(t.nome)+(t.ca?' <span class="tsm tmut">CA '+esc(t.ca)+'</span>':'')+(nota?' <span class="tsm tmut">· '+esc(nota)+'</span>':'')+'</span></label>';
+          h+='<label class="dg-epi-item"><input type="checkbox" '+(_dgEpiOn(ch,t)?'checked':'')+' onchange="dgEpiMarca(\''+ch.replace(/'/g,"\\'")+'#'+t.id+'\',this.checked)"><span>'+esc(t.nome)+(t.ca?' <span class="tsm tmut">CA '+esc(t.ca)+'</span>':'')+(nota?' <span class="tsm tmut">· '+esc(nota)+'</span>':'')+'</span></label>';
         });
       });
       if(!achou) h+='<div class="tsm tmut">Sem itens cadastrados. Em Configurações > EPI use "Carregar lista padrão".</div>';
@@ -5117,8 +5153,9 @@ function dgRender(soEpi){
     if(semFn) h+='<div class="tsm tmut">'+semFn+' colaborador(es) sem função na lista de EPI: a ficha sai com a tabela em branco.</div>';
     box.innerHTML=h;
   }
-  var n=0; _dgAtivos().filter(function(c){ return DG.ids.has(c.id); }).forEach(function(c){ tipos.forEach(function(k){ if(docAplica(k,c)) n+= (k==='epi'?2:1); }); });
-  document.getElementById('dg-resumo').textContent=DG.ids.size+' colaborador(es) selecionado(s) · '+n+' página(s)';
+  var n=0, qtd=0; vis.filter(function(c){ return DG.ids.has(c.id); }).forEach(function(c){ qtd++; });
+  vis.filter(function(c){ return DG.ids.has(c.id); }).forEach(function(c){ tipos.forEach(function(k){ if(docAplica(k,c)) n+= (k==='epi'?2:1); }); });
+  document.getElementById('dg-resumo').textContent=qtd+' colaborador(es) selecionado(s) · '+n+' página(s)';
 }
 function _dgItensEPI(c){
   var f=epiFuncaoDe(c), vistos={}, out=[];
@@ -5127,15 +5164,13 @@ function _dgItensEPI(c){
 }
 function dgGerar(){
   var tipos=_dgTipos(); if(!tipos.length){ toast('Marque ao menos um documento',true); return; }
-  var colabs=_dgAtivos().filter(function(c){ return DG.ids.has(c.id); });
+  var colabs=_dgVisiveis().filter(function(c){ return DG.ids.has(c.id); });
   if(!colabs.length){ toast('Selecione ao menos um colaborador',true); return; }
-  var gestor=(document.getElementById('dg-gestor').value||'').trim()||'Eduardo Rohden';
-  try{ localStorage.setItem('dp_gestor_termo',gestor); }catch(e){}
   var partes=[], cont={uniforme:0,cracha:0,epi:0};
   ['uniforme','cracha','epi'].forEach(function(k){
     if(tipos.indexOf(k)<0) return;
     colabs.filter(function(c){ return docAplica(k,c); }).forEach(function(c){
-      cont[k]++; partes.push(k==='uniforme'?docUniforme(c,gestor):k==='cracha'?docCracha(c):docEPI(c,_dgItensEPI(c)));
+      cont[k]++; partes.push(k==='uniforme'?docUniforme(c,gestorDe(c)):k==='cracha'?docCracha(c):docEPI(c,_dgItensEPI(c)));
     });
   });
   if(!partes.length){ toast('Nenhum dos selecionados tem documento neste filtro de setor',true); return; }
