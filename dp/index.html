@@ -139,16 +139,25 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 .as{font-size:12px;opacity:.85;margin-top:1px}
 
 /* PIPELINE */
-.pipe-wrap{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;align-items:start}
-.pipe-col{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:10px;min-height:180px}
-.pipe-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:9px;padding-bottom:8px;border-bottom:1px solid var(--border)}
+.pipe-wrap{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));grid-template-rows:minmax(0,1fr);gap:10px;align-items:stretch;flex:1;min-height:0}
+#page-pipeline.active{display:flex;flex-direction:column;height:calc(100vh - 54px - 52px);min-height:420px}
+#page-pipeline .sh{flex-shrink:0;margin-bottom:10px}
+.pipe-col{background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius-lg);padding:8px;display:flex;flex-direction:column;min-height:0;min-width:0}
+.pipe-hdr{display:flex;align-items:center;justify-content:space-between;margin-bottom:7px;padding:2px 2px 7px;border-bottom:1px solid var(--border);flex-shrink:0}
 .pipe-hdr-title{font-size:12px;font-weight:600;color:var(--text2)}
-.pipe-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:9px 11px;margin-bottom:6px;cursor:pointer;transition:all .15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.pipe-cards{flex:1;min-height:0;overflow-y:auto;padding-right:2px}
+.pipe-col>.btn{flex-shrink:0}
+.pipe-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:7px 9px;margin-bottom:5px;cursor:pointer;transition:all .15s;box-shadow:0 1px 2px rgba(0,0,0,.04)}
 .pipe-card:hover{border-color:var(--verde);box-shadow:0 2px 8px rgba(10,42,34,.08)}
-.pc-nome{font-size:13px;font-weight:500;color:var(--text)}
-.pc-cargo{font-size:11px;color:var(--text3);margin-top:2px}
-.pc-data{font-size:11px;color:var(--text3);margin-top:5px;display:flex;align-items:center;gap:4px}
+.pc-nome{font-size:12.5px;font-weight:500;color:var(--text);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-cargo{font-size:11px;color:var(--text3);margin-top:1px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pc-data{font-size:10.5px;color:var(--text3);margin-top:3px;display:flex;align-items:center;gap:4px}
 .pc-badges{display:flex;gap:4px;flex-wrap:wrap;margin-top:5px}
+@media(max-width:1000px){.pipe-wrap{grid-template-columns:repeat(2,minmax(0,1fr));grid-template-rows:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){#page-pipeline.active{height:auto}.pipe-wrap{grid-template-columns:1fr;grid-template-rows:none}.pipe-cards{max-height:60vh}}
+#docs-ov{position:fixed;inset:0;z-index:9999;background:#525659;display:flex;flex-direction:column}
+.docs-bar{background:#fff;padding:10px 16px;display:flex;gap:12px;align-items:center;border-bottom:1px solid var(--border)}
+#docs-fr{flex:1;border:0;width:100%;background:#525659}
 
 /* MATRIZ */
 .matriz-row{display:grid;grid-template-columns:180px 80px 80px 80px 80px 120px;gap:0;border-bottom:1px solid var(--border);align-items:center}
@@ -297,7 +306,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="nav-sec">Menu</div>
     <div class="ni active" data-page="dashboard" onclick="navTo(this)"><span class="ic">◈</span>Dashboard</div>
     <div class="ni" data-page="colaboradores" onclick="navTo(this)"><span class="ic">◉</span>Colaboradores</div>
-    <div class="ni" data-page="pipeline" onclick="navTo(this)"><span class="ic">◷</span>Pipeline de Contratação</div>
+    <div class="ni" data-page="pipeline" onclick="navTo(this)"><span class="ic">◷</span>Vagas</div>
     <div class="ni" data-page="matriz" onclick="navTo(this)"><span class="ic">◫</span>Matriz de Quadro</div>
     <div class="ni" data-page="ferias" onclick="navTo(this)"><span class="ic">🏖</span>Férias</div>
     <div class="ni" data-page="documentos" onclick="navTo(this)"><span class="ic">📄</span>Documentos</div>
@@ -328,19 +337,16 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="page active" id="page-dashboard">
       <div id="dash-alertas" class="mb4"></div>
       <div class="sg" id="dash-stats"></div>
-      <div class="g2">
-        <div class="card">
-          <div class="card-hdr"><span class="card-title">Contratos vencendo (30 dias)</span></div>
-          <div class="card-body" id="dash-contratos" style="display:flex;flex-direction:column;gap:6px"></div>
-        </div>
+      <div class="card"><div class="card-hdr"><span class="card-title">Contratos de experiência (45 e 90 dias)</span><button class="btn btn-s btn-sm" onclick="abrirAvalExp()">📄 Gerar avaliação (PDF)</button></div><div class="card-body" id="dash-contratos" style="display:flex;flex-direction:column;gap:6px"></div></div>
+      <div class="g2 mt4">
         <div class="card">
           <div class="card-hdr"><span class="card-title">Aniversários do mês</span></div>
           <div class="card-body" id="dash-aniv" style="display:flex;flex-direction:column;gap:6px"></div>
         </div>
-      </div>
-      <div class="card mt4">
+        <div class="card">
         <div class="card-hdr"><span class="card-title">Testes de função em andamento</span></div>
         <div class="card-body" id="dash-testes" style="display:flex;flex-direction:column;gap:6px"></div>
+      </div>
       </div>
       <div class="g2 mt4">
         <div class="card">
@@ -382,6 +388,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
             <option value="afastado">Afastados</option>
           </select>
         </div>
+        <button class="btn btn-s" onclick="abrirDocsGer()">📄 Documentos (PDF)</button>
         <button class="btn btn-p" onclick="abrirColab()">+ Colaborador</button>
       </div>
       <div class="sg" id="col-stats"></div>
@@ -457,6 +464,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
         </div>
         <div style="display:flex;gap:8px">
           <button class="btn btn-s" onclick="expFeriasCSV()">Exportar CSV</button>
+          <button class="btn btn-s" onclick="abrirFeriasPers()">Período personalizado</button>
           <button class="btn btn-p" onclick="abrirFerias()">+ Programar férias</button>
         </div>
       </div>
@@ -523,11 +531,13 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
           <button class="btn btn-s btn-sm" onclick="abrirDrive()" title="Abrir pasta de fichas no Drive">
             <span style="font-size:14px">📁</span> Fichas no Drive
           </button>
+          <button class="btn btn-s btn-sm" onclick="abrirDocsGer(null,['epi'],document.getElementById('epi-setor').value)">📄 Fichas de EPI (PDF)</button>
           <button class="btn btn-p" onclick="abrirModalEPI()">+ Registrar entrega de EPI</button>
         </div>
       </div>
 
       <div class="sg" id="epi-stats" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div id="epi-lembrete"></div>
 
       <div class="card">
         <div class="card-hdr">
@@ -672,7 +682,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
               <div class="fgr"><label>Valor sal. família por filho (R$)</label><input type="number" id="cfg-sf-valor" placeholder="59" oninput="salvCfg()"></div>
               <div class="fgr"><label>Dias de férias padrão (CLT)</label><input type="number" id="cfg-fer-dias" placeholder="30" oninput="salvCfg()"></div>
               <div class="fgr"><label>Alerta contrato vencendo (dias)</label><input type="number" id="cfg-alerta-dias" placeholder="15" oninput="salvCfg()"></div>
-              <div class="fgr"><label>Alerta ASO vencendo (dias)</label><input type="number" id="cfg-aso-alerta" placeholder="30" oninput="salvCfg()"></div>
+              <div class="fgr" style="display:none"><label>Alerta ASO vencendo (dias)</label><input type="number" id="cfg-aso-alerta" placeholder="30" oninput="salvCfg()" style="display:none"></div>
               <div class="fgr"><label>Teste de função — setor p/ setor (dias)</label><input type="number" id="cfg-teste-setor" placeholder="30" oninput="salvCfg()"></div>
               <div class="fgr"><label>Teste de função — liderança (dias)</label><input type="number" id="cfg-teste-lideranca" placeholder="90" oninput="salvCfg()"></div>
               <div class="fgr"><label>Teste de função — gerência (dias)</label><input type="number" id="cfg-teste-gerencia" placeholder="180" oninput="salvCfg()"></div>
@@ -720,6 +730,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
       <div class="card mt4">
         <div class="card-hdr">
           <span class="card-title">🦺 Tipos de EPI cadastrados</span>
+          <button class="btn btn-s btn-sm" onclick="epiCarregarListaPadrao()" title="Cria os tipos e liga cada um às funções (Camareira, Cozinha, Manutenção, Limpeza)">Carregar lista padrão por função</button>
           <button class="btn btn-p btn-sm" onclick="abrirTipoEPI()">+ Tipo de EPI</button>
         </div>
         <div class="card-body">
@@ -820,7 +831,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
             <option value="desligado">Desligado</option>
           </select>
         </div>
-        <div class="fgr"><label>Proximo ASO</label><input type="date" id="c-aso"></div>
+        <input type="hidden" id="c-aso">
       </div>
 
       <div id="c-contrato-box" style="display:none;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);padding:12px;margin-top:4px">
@@ -831,35 +842,10 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin:14px 0 10px">Dados pessoais</div>
       <div class="fg">
         <div class="fgr"><label>Aniversario</label><input type="date" id="c-aniv"></div>
-        <div class="fgr"><label>Estado civil</label>
-          <select id="c-ecivil">
-            <option value="">Nao informado</option>
-            <option value="solteiro">Solteiro(a)</option>
-            <option value="casado">Casado(a)</option>
-            <option value="uniao_estavel">Uniao estavel</option>
-            <option value="divorciado">Divorciado(a)</option>
-            <option value="viuvo">Viuvo(a)</option>
-          </select>
-        </div>
-        <div class="fgr"><label>Escolaridade</label>
-          <select id="c-esc">
-            <option value="">Nao informado</option>
-            <option value="fund_incompleto">Fund. incompleto</option>
-            <option value="fund_completo">Fund. completo</option>
-            <option value="medio_incompleto">Medio incompleto</option>
-            <option value="medio_completo">Medio completo</option>
-            <option value="superior_incompleto">Superior incompleto</option>
-            <option value="superior_completo">Superior completo</option>
-            <option value="pos_graduacao">Pos-graduacao</option>
-          </select>
-        </div>
+        <div class="fgr"><label>Sexo</label><select id="c-sexo"><option value="">Não informado</option><option value="feminino">Feminino</option><option value="masculino">Masculino</option><option value="outros">Outros</option></select></div><input type="hidden" id="c-ecivil"><input type="hidden" id="c-esc">
       </div>
 
-      <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin:14px 0 10px">Dados bancarios</div>
-      <div class="fg">
-        <div class="fgr"><label>Banco</label><input type="text" id="c-banco" placeholder="Ex: Caixa, Bradesco, Nubank..."></div>
-        <div class="fgr"><label>Agencia / Conta</label><input type="text" id="c-conta" placeholder="Ex: 1234 / 56789-0"></div>
-      </div>
+      <input type="hidden" id="c-banco"><input type="hidden" id="c-conta">
 
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin:14px 0 10px">Dependentes</div>
       <div class="fg">
@@ -871,7 +857,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
         </div>
         <div class="fgr" id="c-nfilhos-grp" style="display:none">
           <label>Qtd de filhos</label>
-          <input type="number" id="c-nfilhos" min="1" max="10" placeholder="1" oninput="renderIdadesFilhos()">
+          <input type="number" id="c-nfilhos" min="1" max="10" placeholder="1" oninput="renderFilhosIdades()" onchange="renderFilhosIdades()">
         </div>
       </div>
       <div id="c-filhos-idades" style="display:none;margin-top:8px">
@@ -882,7 +868,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin:14px 0 10px">Outros</div>
       <div class="fg">
-        <div class="fgr full"><label>Documentos pendentes</label><input type="text" id="c-docs" placeholder="Ex: CTPS, comprovante residencia..."></div>
+        <input type="hidden" id="c-docs">
         <div class="fgr full"><label>Observacoes</label><input type="text" id="c-obs" placeholder="Qualquer informacao relevante"></div>
       </div>
     </div>
@@ -890,6 +876,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
       <div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:10px">Ações do colaborador</div>
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="btn btn-s btn-sm" onclick="acaoColab('hist')">📋 Histórico</button>
+        <button class="btn btn-s btn-sm" onclick="acaoColab('docs')">📄 Documentos (PDF)</button>
         <button class="btn btn-s btn-sm" onclick="acaoColab('teste')">🧪 Teste de Função</button>
         <button class="btn btn-s btn-sm" onclick="acaoColab('aval')">📝 Avaliações</button>
         <button class="btn btn-d btn-sm" onclick="acaoColab('deslig')">📦 Desligar</button>
@@ -1087,7 +1074,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
         <div class="fgr full">
           <label style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer">
             <input type="checkbox" id="des-abrir-vaga" checked>
-            <span style="font-size:13px;font-weight:500">Abrir vaga automaticamente no Pipeline de Contratação</span>
+            <span style="font-size:13px;font-weight:500">Abrir vaga automaticamente em Vagas</span>
           </label>
           <div class="tsm tmut" style="margin-top:3px">Cria um registro de vaga aberta no setor do colaborador.</div>
         </div>
@@ -1177,7 +1164,12 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
         <div class="fgr"><label>Duração</label>
           <select id="fer-dur" onchange="ferAutoFim()">
             <option value="30">30 dias</option>
+            <option value="20">20 dias</option>
             <option value="15">15 dias</option>
+            <option value="14">14 dias</option>
+            <option value="10">10 dias</option>
+            <option value="7">7 dias</option>
+            <option value="5">5 dias</option>
             <option value="0">Outra (informar o fim)</option>
           </select>
         </div>
@@ -1197,6 +1189,58 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="mf">
       <button class="btn btn-s" onclick="fMo('m-ferias')">Cancelar</button>
       <button class="btn btn-p" onclick="salvFerias()">Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: GERAR DOCUMENTOS EM PDF -->
+<div class="mo" id="m-docs-ger">
+  <div class="md" style="max-width:680px">
+    <div class="mh"><div class="mt">Gerar documentos em PDF</div><button class="mc" onclick="fMo('m-docs-ger')">✕</button></div>
+    <div class="mb">
+      <div style="display:flex;gap:16px;flex-wrap:wrap;margin-bottom:10px;font-size:13px">
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="dg-t-uniforme" checked onchange="dgRender()"> Termo de Uniforme <span class="tsm tmut">(Governança, A&amp;B, Recepção, Manutenção)</span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="dg-t-cracha" checked onchange="dgRender()"> Termo de Crachá <span class="tsm tmut">(A&amp;B Salão, Recepção, Governança, Manutenção)</span></label>
+        <label style="display:flex;align-items:center;gap:6px;cursor:pointer"><input type="checkbox" id="dg-t-epi" checked onchange="dgRender()"> Ficha de EPI <span class="tsm tmut">(A&amp;B Cozinha, Governança, Manutenção)</span></label>
+      </div>
+      <div class="fg">
+        <div class="fgr"><label>Setor</label><select id="dg-setor" onchange="dgToggleTodos(true)"></select></div>
+        <div class="fgr"><label>Gestor que aparece no termo de uniforme</label><input type="text" id="dg-gestor"></div>
+      </div>
+      <div style="display:flex;gap:8px;margin:12px 0 6px;align-items:center;flex-wrap:wrap">
+        <button class="btn btn-s btn-sm" onclick="dgToggleTodos(true)">Marcar todos</button>
+        <button class="btn btn-s btn-sm" onclick="dgToggleTodos(false)">Limpar</button>
+        <span class="tsm tmut" id="dg-resumo"></span>
+      </div>
+      <div id="dg-lista" style="max-height:240px;overflow:auto;border:1px solid var(--border);border-radius:var(--radius)"></div>
+      <div id="dg-epi" style="display:none"></div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-s" onclick="fMo('m-docs-ger')">Cancelar</button>
+      <button class="btn btn-p" onclick="dgGerar()">Gerar PDF</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL: AVALIAÇÃO DE EXPERIÊNCIA (45 / 90 DIAS) EM PDF -->
+<div class="mo" id="m-aval-exp">
+  <div class="md" style="max-width:560px">
+    <div class="mh"><div class="mt">Avaliação de experiência em PDF</div><button class="mc" onclick="fMo('m-aval-exp')">✕</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fgr full"><label>Colaborador *</label><select id="ax-colab" onchange="axAtualizar()"></select></div>
+        <div class="fgr"><label>Avaliação</label><select id="ax-tipo"><option value="45">45 dias</option><option value="90">90 dias</option></select></div>
+        <div class="fgr"><label>Data de preenchimento</label><input type="date" id="ax-data"></div>
+        <div class="fgr full"><label>Avaliador (supervisor do setor)</label><select id="ax-aval" onchange="axManual()"></select></div>
+        <div class="fgr"><label>Nome do gestor</label><input type="text" id="ax-nome"></div>
+        <div class="fgr"><label>Cargo do gestor</label><input type="text" id="ax-cargo"></div>
+        <div class="fgr full"><label>Setor do gestor</label><input type="text" id="ax-setor"></div>
+      </div>
+      <div class="tsm tmut" style="margin-top:8px">O PDF sai com os dados do colaborador e do avaliador preenchidos; notas, observações e assinaturas ficam em branco para preenchimento.</div>
+    </div>
+    <div class="mf">
+      <button class="btn btn-s" onclick="fMo('m-aval-exp')">Cancelar</button>
+      <button class="btn btn-p" onclick="axGerar()">Gerar PDF</button>
     </div>
   </div>
 </div>
@@ -1244,6 +1288,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
             <option value="advertencia">Advertência</option>
             <option value="elogio">Elogio</option>
             <option value="desligamento">Desligamento</option>
+            <option value="contrato">Contrato</option>
             <option value="outro">Outro</option>
           </select>
           <input type="date" id="hist-data" style="width:145px;flex-shrink:0">
@@ -1334,7 +1379,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
         <div class="tsm tmut"><span id="adm-cargo">—</span> · <span id="adm-setor">—</span></div>
       </div>
       <div style="background:var(--verde-ll);border:1px solid var(--border2);border-radius:var(--radius);padding:11px;font-size:12px;color:var(--text2)">
-        O candidato será <strong>removido do pipeline</strong> e um novo colaborador será criado automaticamente na aba Colaboradores com os dados de contrato preenchidos.
+        O candidato será <strong>removido de Vagas</strong> e um novo colaborador será criado automaticamente na aba Colaboradores com os dados de contrato preenchidos.
       </div>
       <div class="fg">
         <div class="fgr"><label>Data de admissão *</label><input type="date" id="adm-data"></div>
@@ -1508,7 +1553,7 @@ function supaRow(k, r){
       aniv: r.aniv||null, ecivil: r.ecivil||null, esc: r.esc||null,
       filhos: r.filhos==='sim', n_filhos: parseInt(r.nfilhos)||0,
       idades_filhos: r.idadesFilhos||null,
-      aso: r.aso||null, docs_pendentes: r.docs||null, obs: r.obs||null
+      aso: r.aso||null, docs_pendentes: r.docs||null, obs: _obsComSexo(r)
     };
   }
   if(k === 'candidatos'){
@@ -1667,6 +1712,10 @@ function getColabSetor(colabId){
 }
 
 // Converter linha do Supabase para formato local
+// O sexo é guardado no início do campo de observações ("[sexo:feminino] ..."), para não
+// precisar de coluna nova no banco. Ao carregar, sai de lá; ao salvar, volta para lá.
+function _sexoObs(o){ var m=String(o||'').match(/^\[sexo:(feminino|masculino|outros)\]\s?/); return m?{sexo:m[1],obs:String(o).slice(m[0].length)}:{sexo:'',obs:o||''}; }
+function _obsComSexo(r){ var o=r.obs||''; if(r.sexo) return '[sexo:'+r.sexo+'] '+o; return o||null; }
 function fromSupaColab(r){
   return {
     id:r.id, nome:r.nome, cpf:r.cpf||'', pis:r.pis||'',
@@ -1678,7 +1727,7 @@ function fromSupaColab(r){
     banco:r.banco||'', conta:r.conta||'',
     filhos:r.filhos?'sim':'nao', nfilhos:r.n_filhos||0,
     idadesFilhos:r.idades_filhos||[],
-    aso:r.aso||'', docs:r.docs_pendentes||'', obs:r.obs||''
+    aso:r.aso||'', docs:r.docs_pendentes||'', obs:_sexoObs(r.obs).obs, sexo:_sexoObs(r.obs).sexo
   };
 }
 function fromSupaCand(r){
@@ -1902,7 +1951,7 @@ function atualizarHora(){
 setInterval(atualizarHora,15000);atualizarHora();
 
 /* ===== NAVEGAÇÃO ===== */
-const PT={dashboard:'Dashboard',colaboradores:'Colaboradores',pipeline:'Pipeline de Contratação',matriz:'Matriz de Quadro',ferias:'Controle de Férias',documentos:'Documentos',epi:'Fichas de EPI',desligados:'Histórico de Desligados',organograma:'Organograma',configuracoes:'Configurações'};
+const PT={dashboard:'Dashboard',colaboradores:'Colaboradores',pipeline:'Vagas',matriz:'Matriz de Quadro',ferias:'Controle de Férias',documentos:'Documentos',epi:'Fichas de EPI',desligados:'Histórico de Desligados',organograma:'Organograma',configuracoes:'Configurações'};
 function navTo(el){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   el.classList.add('active');
@@ -1936,15 +1985,8 @@ function renderDash(){
     if(da45>=0&&da45<=10) alertas.push({tipo:'or',ic:'⏰',at:`Contrato 45 dias — ${esc(c.nome)}`,as:`Vence ${da45===0?'HOJE':da45+' dias'} (${fmD(d45)})`});
     else if(da90>=0&&da90<=14) alertas.push({tipo:'re',ic:'⚠',at:`Contrato 90 dias — ${esc(c.nome)}`,as:`Vence ${da90===0?'HOJE':da90+' dias'} (${fmD(d90)}) — definir efetivação!`});
   });
-  colabs.filter(c=>c.aso&&diasAte(c.aso)<0).forEach(c=>{
-    alertas.push({tipo:'re',ic:'🩺',at:`ASO vencido — ${esc(c.nome)}`,as:`Exame periódico venceu há ${Math.abs(diasAte(c.aso))} dia(s) (${fmD(c.aso)}) — agendar com urgência`});
-  });
   const expVencida=colabs.filter(c=>c.contrato==='experiencia'&&c.adm&&diasAte(addDias(c.adm,90))<0);
   if(expVencida.length) alertas.push({tipo:'or',ic:'⚠',at:`${expVencida.length} colaborador(es) ainda cadastrado(s) como experiência após os 90 dias`,as:`${nomesResumo(expVencida)} — atualizar o tipo de contrato no cadastro`});
-  colabs.filter(c=>c.aso&&diasAte(c.aso)<=30&&diasAte(c.aso)>=0).forEach(c=>{
-    const da=diasAte(c.aso);
-    alertas.push({tipo:'or',ic:'🩺',at:`ASO vencendo — ${esc(c.nome)}`,as:`Exame periódico em ${da===0?'hoje':da+' dias'} (${fmD(c.aso)})`});
-  });
   colabs.filter(c=>c.aniv&&c.aniv.slice(5)===hj.slice(5)).forEach(c=>{
     alertas.push({tipo:'gr',ic:'🎂',at:`Aniversário hoje — ${esc(c.nome)}`,as:`${esc(c.cargo||'—')} · ${esc(c.setor||'—')}`});
   });
@@ -1954,6 +1996,12 @@ function renderDash(){
     const v90=fd.filter(function(d){ return d.ap.sit==='vencendo'; });
     if(venc.length) alertas.push({tipo:'re',ic:'⚠',at:venc.length+' colaborador(es) com férias vencidas',as:nomesResumo(venc)+' — programar na aba Férias'});
     if(v90.length) alertas.push({tipo:'or',ic:'⚠',at:v90.length+' colaborador(es) com férias vencendo em 90 dias',as:nomesResumo(v90)});
+  })();
+  (function(){
+    const ep=epiPendencias();
+    if(ep.vencida.length) alertas.push({tipo:'re',ic:'🦺',at:ep.vencida.length+' ficha(s) de EPI com revisão vencida',as:nomesResumo(ep.vencida)+' — atualizar na aba Fichas de EPI'});
+    if(ep.vencendo.length) alertas.push({tipo:'or',ic:'🦺',at:ep.vencendo.length+' ficha(s) de EPI com revisão nos próximos 30 dias',as:nomesResumo(ep.vencendo)});
+    if(ep.semFicha.length) alertas.push({tipo:'or',ic:'🦺',at:ep.semFicha.length+' colaborador(es) sem ficha de EPI registrada',as:nomesResumo(ep.semFicha)+' — gerar a ficha na aba Fichas de EPI'});
   })();
   const testesAtivos=gTestes().filter(t=>t.status==='em_teste');
   const cfgTeste=gCfg();
@@ -1968,38 +2016,23 @@ function renderDash(){
 
   const aEl=document.getElementById('dash-alertas');
   aEl.innerHTML=alertas.map(a=>`<div class="alert alert-${a.tipo}"><span class="alert-ic">${a.ic}</span><div><div class="at">${a.at}</div><div class="as">${a.as}</div></div></div>`).join('')
-    ||'<div class="alert alert-gr"><span class="alert-ic">✓</span><div><div class="at">Nenhum alerta crítico</div><div class="as">Contratos, ASOs e testes de função em dia.</div></div></div>';
+    ||'<div class="alert alert-gr"><span class="alert-ic">✓</span><div><div class="at">Nenhum alerta crítico</div><div class="as">Contratos, fichas de EPI e testes de função em dia.</div></div></div>';
 
   // Stats
   const ativos=colabs.filter(c=>c.status==='ativo').length;
   const emExp=colabs.filter(c=>c.contrato==='experiencia').length;
-  const asoProx=colabs.filter(c=>c.aso&&diasAte(c.aso)>=0&&diasAte(c.aso)<=30).length;
+  const _ep=epiPendencias(); const epiAtz=_ep.vencida.length+_ep.vencendo.length+_ep.semFicha.length;
   document.getElementById('dash-stats').innerHTML=`
     <div class="sc gv"><div class="sl">Colaboradores ativos</div><div class="sv">${ativos}</div></div>
     <div class="sc or"><div class="sl">Em experiência</div><div class="sv">${emExp}</div><div class="ss">contratos monitorados</div></div>
-    <div class="sc bl"><div class="sl">ASOs nos 30 dias</div><div class="sv">${asoProx}</div><div class="ss">exames a agendar</div></div>
+    <div class="sc bl"><div class="sl">Fichas de EPI a atualizar</div><div class="sv">${epiAtz}</div><div class="ss">vencidas, a vencer ou sem ficha</div></div>
     <div class="sc re"><div class="sl">Candidatos no processo</div><div class="sv">${cands.length}</div></div>
     <div class="sc bl"><div class="sl">De férias agora</div><div class="sv">${colabs.filter(c=>c.status==='ferias').length}</div></div>
     <div class="sc or"><div class="sl">Afastados</div><div class="sv">${colabs.filter(c=>c.status==='afastado').length}</div></div>
   `;
 
-  // Contratos vencendo (30d)
-  const ct30=[];
-  colabs.filter(c=>c.contrato==='experiencia'&&c.adm).forEach(c=>{
-    const d45=addDias(c.adm,45);const d90=addDias(c.adm,90);
-    const da45=diasAte(d45);const da90=diasAte(d90);
-    if(da45>=0&&da45<=30) ct30.push({nome:c.nome,cargo:c.cargo,data:d45,dias:da45,fase:'45 dias'});
-    else if(da90>=0&&da90<=30) ct30.push({nome:c.nome,cargo:c.cargo,data:d90,dias:da90,fase:'90 dias'});
-  });
-  ct30.sort((a,b)=>a.dias-b.dias);
-  const ctEl=document.getElementById('dash-contratos');
-  ctEl.innerHTML=ct30.map(c=>`<div style="display:flex;align-items:center;gap:9px;padding:8px 10px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)">
-    <div style="width:34px;height:34px;border-radius:7px;background:${c.dias<=7?'var(--red)':c.dias<=15?'var(--orange)':'var(--verde)'};color:${c.dias<=7?'#fff':'var(--verde-l)'};display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0;text-align:center">
-      <span style="font-size:14px;line-height:1;font-family:'DM Mono',monospace">${c.dias===0?'hj':c.dias}</span><span>${c.dias>0?'d':''}</span>
-    </div>
-    <div style="flex:1"><div style="font-size:13px;font-weight:500">${esc(c.nome)}</div><div class="tsm tmut">${esc(c.cargo||'—')} · ${c.fase} · vence ${fmD(c.data)}</div></div>
-    <span class="badge ${c.dias<=7?'b-re':c.dias<=15?'b-or':'b-gy'}">${c.fase}</span>
-  </div>`).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhum contrato vencendo nos próximos 30 dias</div>';
+  // Contratos de experiência (45 e 90 dias) com ações
+  renderDashExperiencia(colabs);
 
   // Aniversários do mês
   const mesAtual=new Date().getMonth()+1;
@@ -2086,7 +2119,6 @@ function renderDashExtra(colabs){
     ['Sem CPF', colabs.filter(function(c){ return !c.cpf; }), 'b-or'],
     ['Sem data de admissão', colabs.filter(function(c){ return !c.adm; }), 'b-or'],
     ['Sem setor', colabs.filter(function(c){ return !c.setor; }), 'b-or'],
-    ['Sem ASO cadastrado', colabs.filter(function(c){ return !c.aso; }), 'b-gy'],
     ['Sem telefone', colabs.filter(function(c){ return !c.tel; }), 'b-gy']
   ].filter(function(x){ return x[1].length; });
   document.getElementById('dash-pend').innerHTML=itens.map(function(x){
@@ -2302,7 +2334,7 @@ function abrirColab(id=null){
   document.getElementById('c-setor').innerHTML='<option value="">Selecione...</option>'+setores.map(s=>`<option value="${s}">${s}</option>`).join('');
   ['c-id','c-nm','c-cpf','c-tel','c-cargo','c-adm','c-aniv','c-aso','c-email','c-docs','c-obs','c-pis','c-conta'].forEach(f=>document.getElementById(f).value='');
   document.getElementById('c-contrato').value='clt';document.getElementById('c-status').value='ativo';document.getElementById('c-lider').value='nao';
-  document.getElementById('c-ecivil').value='';document.getElementById('c-esc').value='';document.getElementById('c-banco').value='';
+  document.getElementById('c-ecivil').value='';document.getElementById('c-esc').value='';document.getElementById('c-banco').value='';document.getElementById('c-sexo').value='';
   document.getElementById('c-filhos').value='nao';document.getElementById('c-nfilhos-grp').style.display='none';document.getElementById('c-filhos-idades').style.display='none';
   document.getElementById('c-contrato-box').style.display='none';
   document.getElementById('m-colab-t').textContent='Novo Colaborador';
@@ -2329,6 +2361,7 @@ function abrirColab(id=null){
       document.getElementById('c-pis').value=c.pis||'';
       document.getElementById('c-ecivil').value=c.ecivil||'';
       document.getElementById('c-esc').value=c.esc||'';
+      document.getElementById('c-sexo').value=c.sexo||'';
       document.getElementById('c-banco').value=c.banco||'';
       document.getElementById('c-conta').value=c.conta||'';
       document.getElementById('c-filhos').value=c.filhos||'nao';
@@ -2353,6 +2386,7 @@ function acaoColab(tipo){
   else if(tipo==='aval') abrirAval(id);
   else if(tipo==='deslig') abrirDesligamento(id);
   else if(tipo==='rem') delColab(id);
+  else if(tipo==='docs') abrirDocsGer([id]);
 }
 function salvColab(){
   const nm=document.getElementById('c-nm').value.trim();if(!nm){toast('Nome obrigatório',true);return;}
@@ -2370,9 +2404,10 @@ function salvColab(){
   const nFilhos=temFilhos?parseInt(document.getElementById('c-nfilhos').value)||0:0;
   const idades=[];
   for(let i=0;i<nFilhos;i++){const el=document.getElementById('c-idade-'+i);if(el)idades.push(parseInt(el.value)||0);}
-  const obj={id:id||uid(),nome:nm,cpf:document.getElementById('c-cpf').value,tel:document.getElementById('c-tel').value,cargo:document.getElementById('c-cargo').value,setor:document.getElementById('c-setor').value,lider:document.getElementById('c-lider').value,adm:document.getElementById('c-adm').value,aniv:document.getElementById('c-aniv').value,aso:document.getElementById('c-aso').value,contrato:document.getElementById('c-contrato').value,status:document.getElementById('c-status').value,email:document.getElementById('c-email').value,docs:document.getElementById('c-docs').value,obs:document.getElementById('c-obs').value,pis:document.getElementById('c-pis').value,ecivil:document.getElementById('c-ecivil').value,esc:document.getElementById('c-esc').value,banco:document.getElementById('c-banco').value,conta:document.getElementById('c-conta').value,filhos:temFilhos?'sim':'nao',nfilhos:nFilhos,idadesFilhos:idades};
+  const obj={id:id||uid(),nome:nm,cpf:document.getElementById('c-cpf').value,tel:document.getElementById('c-tel').value,cargo:document.getElementById('c-cargo').value,setor:document.getElementById('c-setor').value,lider:document.getElementById('c-lider').value,adm:document.getElementById('c-adm').value,aniv:document.getElementById('c-aniv').value,aso:document.getElementById('c-aso').value,contrato:document.getElementById('c-contrato').value,status:document.getElementById('c-status').value,email:document.getElementById('c-email').value,docs:document.getElementById('c-docs').value,obs:document.getElementById('c-obs').value,pis:document.getElementById('c-pis').value,sexo:document.getElementById('c-sexo').value,ecivil:document.getElementById('c-ecivil').value,esc:document.getElementById('c-esc').value,banco:document.getElementById('c-banco').value,conta:document.getElementById('c-conta').value,filhos:temFilhos?'sim':'nao',nfilhos:nFilhos,idadesFilhos:idades};
   if(id){const i=C.findIndex(x=>x.id===id);if(i>-1)C[i]=obj;}else C.push(obj);
   sD('colabs',C,obj.id);fMo('m-colab');renderColabs();atualizarStatusFeriasAutomatico();renderDash();toast('Colaborador salvo!');
+  if(!id&&obj.status!=='desligado'&&(docAplica('uniforme',obj)||docAplica('cracha',obj)||docAplica('epi',obj))){ setTimeout(function(){ conf('Gerar agora os documentos de '+obj.nome+' (termo de uniforme, crachá e ficha de EPI conforme o setor)?',function(){ abrirDocsGer([obj.id]); },'Gerar documentos'); },400); }
 }
 function delColab(id){if(!ehAdminDP()){toast('Só Administradores podem remover colaboradores. Para quem saiu da empresa, use Desligar.',true);return;}conf('Remover colaborador definitivamente? Isso apaga o cadastro e o histórico. Para quem saiu da empresa, use Desligar.',()=>{sD('colabs',gD('colabs').filter(c=>c.id!==id));renderColabs();renderDash();toast('Removido');});}
 function csvCel(v){
@@ -2382,9 +2417,9 @@ function csvCel(v){
 }
 function expColabCSV(){
   const C=gD('colabs');
-  const cab=['Nome','CPF','PIS','Cargo','Setor','Líder','Admissão','Contrato','Status','ASO','Aniversário','Telefone','E-mail','Est.Civil','Escolaridade','Banco','Conta','Filhos','Qtd Filhos','Docs Pendentes','Obs'];
+  const cab=['Nome','CPF','PIS','Cargo','Setor','Líder','Admissão','Contrato','Status','Aniversário','Telefone','E-mail','Sexo','Filhos','Qtd Filhos','Obs'];
   const linhas=[cab.map(csvCel).join(';')];
-  C.forEach(c=>linhas.push([c.nome,c.cpf,c.pis,c.cargo,c.setor,c.lider==='sim'?'Sim':'Não',c.adm,c.contrato,c.status,c.aso,c.aniv,c.tel,c.email,c.ecivil,c.esc,c.banco,c.conta,c.filhos||'nao',c.nfilhos||0,c.docs,c.obs].map(csvCel).join(';')));
+  C.forEach(c=>linhas.push([c.nome,c.cpf,c.pis,c.cargo,c.setor,c.lider==='sim'?'Sim':'Não',c.adm,c.contrato,c.status,c.aniv,c.tel,c.email,c.sexo||'',c.filhos||'nao',c.nfilhos||0,c.obs].map(csvCel).join(';')));
   const b=new Blob(['\uFEFF'+linhas.join('\r\n')],{type:'text/csv;charset=utf-8'});const u=URL.createObjectURL(b);const a=document.createElement('a');a.href=u;a.download='colaboradores-dp-'+hoje()+'.csv';a.click();URL.revokeObjectURL(u);
   toast('CSV exportado!');
 }
@@ -2407,7 +2442,7 @@ function renderPipeline(){
         <span class="pipe-hdr-title">${ELBL[et]}</span>
         <span class="badge ${ECOR[et]}">${cards.length}</span>
       </div>
-      ${cards.map(c=>`<div class="pipe-card">
+      <div class="pipe-cards">${cards.map(c=>`<div class="pipe-card">
         <div class="pc-nome">${esc(c.nome)}</div>
         <div class="pc-cargo">${esc(c.cargo||'—')} · ${esc(c.setor||'—')}</div>
         <div class="pc-data">📅 ${fmD(c.data)}${c.prev?` → ${fmD(c.prev)}`:''}</div>
@@ -2419,7 +2454,7 @@ function renderPipeline(){
           }
           <button class="btn btn-s btn-sm btn-ic" style="font-size:11px" onclick="abrirCand('${c.id}')" title="Editar">✎</button>
         </div>
-      </div>`).join('')}
+      </div>`).join('')}</div>
       <button class="btn btn-s btn-sm" style="width:100%;margin-top:6px;font-size:11px" onclick="abrirCandEtapa('${et}')">+ Candidato</button>
     </div>`;
   }).join('');
@@ -2885,6 +2920,7 @@ function renderFerias(){
     if(ap.falta>=30) acoes+='<button class="btn btn-p btn-sm" onclick="abrirFerias(\''+id+'\',30)">30 dias</button> ';
     if(ap.falta>=15) acoes+='<button class="btn btn-p btn-sm" onclick="abrirFerias(\''+id+'\',15)">15 dias</button> ';
     if(ap.falta>0&&ap.falta<15) acoes+='<button class="btn btn-p btn-sm" onclick="abrirFerias(\''+id+'\',0)">Programar</button> ';
+    acoes+='<button class="btn btn-s btn-sm" onclick="abrirFeriasPers(\''+id+'\')" title="Escolher início, fim e quantidade de dias livremente">Personalizado</button> ';
     if(ap.completos>=1) acoes+='<button class="btn btn-s btn-sm" onclick="abrirFerQuit(\''+id+'\')">Já gozou?</button> ';
     acoes+='<button class="btn btn-s btn-sm" onclick="verHistFerias(\''+id+'\')">Histórico</button>';
     return '<tr>'+
@@ -2995,6 +3031,11 @@ function delMatriz(id){
   });
 }
 
+function abrirFeriasPers(colabId){
+  abrirFerias(colabId||null,0);
+  document.getElementById('fer-dur').value='0';
+  document.getElementById('m-ferias-t').textContent='Férias — período personalizado';
+}
 function abrirFerias(colabId=null,dias=30){
   const colabs=gD('colabs').filter(c=>c.status!=='desligado'&&c.adm);
   document.getElementById('fer-colab').innerHTML='<option value="">Selecione...</option>'+colabs.map(c=>`<option value="${c.id}" ${c.id===colabId?'selected':''}>${esc(c.nome)}</option>`).join('');
@@ -3143,9 +3184,9 @@ function toggleDocModal(colabId,docKey,btn){
 
 /* ===== HISTÓRICO ===== */
 let _histColabId=null;
-const HIST_COR={admissao:'#2a8a4a',promocao:'#2471a3',mudanca_setor:'#7b52ab',afastamento:'#d68910',retorno:'#2a8a4a',advertencia:'#c0392b',elogio:'#2471a3',desligamento:'#c0392b',ferias:'#2471a3',outro:'#7a9a77'};
-const HIST_IC={admissao:'🟢',promocao:'⬆',mudanca_setor:'↔',afastamento:'⏸',retorno:'▶',advertencia:'⚠',elogio:'⭐',desligamento:'🔴',ferias:'🏖',outro:'📝'};
-const HIST_LBL={admissao:'Admissão',promocao:'Promoção',mudanca_setor:'Mudança de setor',afastamento:'Afastamento',retorno:'Retorno',advertencia:'Advertência',elogio:'Elogio',desligamento:'Desligamento',ferias:'Férias',outro:'Outro'};
+const HIST_COR={admissao:'#2a8a4a',promocao:'#2471a3',mudanca_setor:'#7b52ab',afastamento:'#d68910',retorno:'#2a8a4a',advertencia:'#c0392b',elogio:'#2471a3',desligamento:'#c0392b',ferias:'#2471a3',contrato:'#2a8a4a',outro:'#7a9a77'};
+const HIST_IC={admissao:'🟢',promocao:'⬆',mudanca_setor:'↔',afastamento:'⏸',retorno:'▶',advertencia:'⚠',elogio:'⭐',desligamento:'🔴',ferias:'🏖',contrato:'📑',outro:'📝'};
+const HIST_LBL={admissao:'Admissão',promocao:'Promoção',mudanca_setor:'Mudança de setor',afastamento:'Afastamento',retorno:'Retorno',advertencia:'Advertência',elogio:'Elogio',desligamento:'Desligamento',ferias:'Férias',contrato:'Contrato',outro:'Outro'};
 
 function abrirHistorico(colabId){
   _histColabId=colabId;
@@ -3375,8 +3416,8 @@ function imprimirColabs(){
   </head><body>
   <h1>Quadro de Colaboradores — Laghetto Pedras Altas</h1>
   <p>Gerado em ${new Date().toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'})} · Total: ${colabs.length} colaboradores</p>
-  <table><thead><tr><th>#</th><th>Nome</th><th>Cargo</th><th>Setor</th><th>Admissão</th><th>Contrato</th><th>ASO</th><th>Status</th></tr></thead><tbody>
-  ${colabs.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.nome)}</td><td>${esc(c.cargo||'—')}</td><td>${esc(c.setor||'—')}</td><td>${fmD(c.adm)}</td><td>${c.contrato||'CLT'}</td><td>${fmD(c.aso)}</td><td>${c.status}</td></tr>`).join('')}
+  <table><thead><tr><th>#</th><th>Nome</th><th>Cargo</th><th>Setor</th><th>Admissão</th><th>Contrato</th><th>Status</th></tr></thead><tbody>
+  ${colabs.map((c,i)=>`<tr><td>${i+1}</td><td>${esc(c.nome)}</td><td>${esc(c.cargo||'—')}</td><td>${esc(c.setor||'—')}</td><td>${fmD(c.adm)}</td><td>${c.contrato||'CLT'}</td><td>${c.status}</td></tr>`).join('')}
   </tbody></table></body></html>`);
   win.document.close();win.print();
 }
@@ -3440,6 +3481,12 @@ function renderEPI(){
     return ra.localeCompare(rb);
   });
 
+  (function(){
+    var ep = epiPendencias(), tot = ep.vencida.length + ep.vencendo.length + ep.semFicha.length;
+    document.getElementById('epi-lembrete').innerHTML = tot
+      ? '<div class="alert alert-or" style="margin-bottom:12px"><span class="alert-ic">🦺</span><div style="flex:1"><div class="at">Lembrete: ' + tot + ' ficha(s) de EPI para atualizar</div><div class="as">' + (ep.vencida.length ? ep.vencida.length + ' com revisão vencida · ' : '') + (ep.vencendo.length ? ep.vencendo.length + ' vencendo em 30 dias · ' : '') + (ep.semFicha.length ? ep.semFicha.length + ' sem nenhuma entrega registrada' : '') + '</div></div><button class="btn btn-p btn-sm" onclick="abrirDocsGer(null,[\'epi\'],document.getElementById(\'epi-setor\').value)">Gerar fichas (PDF)</button></div>'
+      : '<div class="alert alert-gr" style="margin-bottom:12px"><span class="alert-ic">✓</span><div><div class="at">Fichas de EPI em dia</div><div class="as">Nenhuma revisão vencida ou a vencer nos próximos 30 dias.</div></div></div>';
+  })();
   document.getElementById('epi-cnt').textContent = 'Fichas de EPI (' + lista.length + ')';
 
   document.getElementById('epi-tb').innerHTML = lista.map(function(e){
@@ -3463,6 +3510,7 @@ function renderEPI(){
       '<td>' + (e.assin === 'ok' ? '<span class="badge b-gr">✓ Assinado</span>' : '<span class="badge b-or">Pendente</span>') + '</td>' +
       '<td>' + (e.assin !== 'ok' ? '<button class="btn btn-g btn-sm" onclick="assinarEPI(' + String.fromCharCode(39) + e.id + String.fromCharCode(39) + ')">&#10003; Assinar</button>' : '') + '</td>' +
       '<td><div style="display:flex;gap:4px">' +
+        '<button class="btn btn-s btn-sm" title="Ficha de EPI deste colaborador em PDF" onclick="abrirDocsGer([' + String.fromCharCode(39) + e.colabId + String.fromCharCode(39) + '],[' + String.fromCharCode(39) + 'epi' + String.fromCharCode(39) + '])">PDF</button>' +
         '<button class="btn btn-s btn-sm btn-ic" onclick="editarEPI(' + String.fromCharCode(39) + e.id + String.fromCharCode(39) + ')">&#9998;</button>' +
         '<button class="btn btn-d btn-sm btn-ic" onclick="delEPI(' + String.fromCharCode(39) + e.id + String.fromCharCode(39) + ')">&#10005;</button>' +
       '</div></td>' +
@@ -4175,7 +4223,7 @@ function confirmarDesligamento(){
   fMo('m-deslig');
   renderColabs();
   renderDesligados();
-  toast(c.nome + ' desligado e movido para o histórico. ' + (document.getElementById('des-abrir-vaga').checked ? 'Vaga aberta no pipeline.' : ''));
+  toast(c.nome + ' desligado e movido para o histórico. ' + (document.getElementById('des-abrir-vaga').checked ? 'Vaga aberta em Vagas.' : ''));
 }
 
 function renderDesligados(){
@@ -4304,7 +4352,8 @@ function renderCfgEPI(){
     return;
   }
   el.innerHTML = tipos.map(function(t){
-    const setoresTag = (t.setores && t.setores.length) ? t.setores.join(', ') : 'Todos';
+    const _sr = epiSetoresReais(t); const _fn = epiTagsFn(t).map(function(x){ return x.replace('|',' · '); });
+    const setoresTag = (_sr.length ? _sr.join(', ') : 'Todos') + (_fn.length ? ' · Funções: ' + _fn.join('; ') : '');
     return '<div style="display:flex;align-items:center;justify-content:space-between;padding:10px 12px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius)">' +
       '<div>' +
         '<div style="font-weight:500;font-size:13px">' + t.nome + '</div>' +
@@ -4763,6 +4812,348 @@ function calcContrato(){
   } else {
     box.style.display = 'none';
   }
+}
+
+/* ===== DOCUMENTOS EM PDF: termos, ficha de EPI e avaliações de experiência ===== */
+const DOC_LOGO='data:image/png;base64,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';
+const DOC_FOOT='data:image/png;base64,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';
+const DOC_CSS="@page{size:A4;margin:0}\n*{box-sizing:border-box}\nhtml,body{margin:0;padding:0}\nbody{background:#525659;font-family:Calibri,Carlito,Arial,sans-serif;color:#000;font-size:11pt}\n.pg{width:210mm;height:296mm;margin:10px auto;background:#fff;box-shadow:0 2px 10px rgba(0,0,0,.4);padding:20mm 20mm 14mm 22mm;position:relative;overflow:hidden;page-break-after:always;break-after:page}\n@media print{body{background:#fff}.pg{margin:0;box-shadow:none;page-break-after:always;break-after:page}.pg:last-child{page-break-after:auto;break-after:auto}}\n.termo h1{font-size:14pt;text-align:center;text-decoration:underline;margin:0 0 14pt;font-weight:700}\n.termo p{margin:0 0 8pt;line-height:1.25}\n.termo p.j{text-align:justify}\n.termo p.duo span{display:inline-block;min-width:78mm}\n.termo ol{margin:0 0 8pt 0;padding-left:22pt}.termo ol li{margin:0 0 3pt;text-align:justify}\n.termo ol ol{list-style:lower-alpha;margin-top:3pt}\n.termo table{width:100%;border-collapse:collapse;margin-top:10pt;font-size:9.5pt}\n.termo th,.termo td{border:1px solid #000;padding:3pt 4pt;height:18pt}\n.termo th{text-align:center;font-weight:700}\n.termo .sig{margin-top:12pt;margin-left:14pt}\n.termo .linha{margin:34pt 0 0 14pt;width:105mm;border-top:1px solid #000}\n.crach{font-family:Cambria,Caladea,'Times New Roman',serif;font-size:11.5pt}\n.crach .logo{text-align:center;margin:0 0 20pt}.crach .logo img{height:30mm}\n.crach h1{font-family:Calibri,Carlito,Arial,sans-serif;color:#2f5496;font-size:12.5pt;font-weight:400;text-align:center;margin:0 0 12pt}\n.crach table{width:100%;border-collapse:collapse;margin-bottom:12pt}\n.crach td{border:1px solid #000;padding:3pt 5pt;height:19pt}\n.crach p{margin:0 0 7pt;text-align:justify;line-height:1.3}\n.crach ul{list-style:none;margin:0 0 8pt 0;padding-left:26pt}.crach ul li{margin:0 0 2pt;text-align:justify;position:relative;line-height:1.3}\n.crach ul li b.n{position:absolute;left:-26pt}\n.crach .data{margin:48pt 0 0}.crach .linha{margin:60pt auto 0;width:105mm;border-top:1px solid #000}\n.crach .rod{position:absolute;left:0;right:0;bottom:12mm;text-align:center}.crach .rod img{width:150mm}\n.epi{font-family:'Times New Roman',Liberation Serif,Times,serif;font-size:10.5pt;padding:12mm 12mm 10mm 12mm}\n.epi table{width:100%;border-collapse:collapse}\n.epi .box td{border:1px solid #000;padding:3pt 6pt}\n.epi .cab td{height:26mm;text-align:center;font-weight:700;font-size:11pt;font-family:Arial,Liberation Sans,sans-serif}\n.epi .cab img{height:22mm}\n.epi .tx{border:1px solid #000;border-top:0;padding:6pt 8pt;line-height:1.28;text-align:justify}\n.epi .tx p{margin:0 0 5pt}.epi .tx ul{margin:0 0 5pt;padding-left:18pt}.epi .tx li{margin:0 0 2pt}\n.epi .assin{margin:18pt 0 0;display:flex;justify-content:space-between;align-items:flex-end}.epi .assin .ln{width:82mm;border-top:1px solid #000;text-align:center;padding-top:2pt}\n.epi table.g{margin-top:16mm;font-family:Arial,Liberation Sans,sans-serif;font-size:7.5pt}\n.epi table.g.top0{margin-top:0}\n.epi table.g th,.epi table.g td{border:1px solid #000;padding:2pt 3pt;height:8.4mm}\n.epi table.g th{font-weight:700;height:7mm;text-align:center}\n.epi table.g td.n{font-size:8pt}\n.av{font-family:Arial,Liberation Sans,Helvetica,sans-serif;font-size:8.5pt;padding:10mm 13mm 10mm 13mm;color:#0b2f2c}\n.av .hd{background:#eef3f7;padding:5mm 8mm 4mm}\n.av .hd .t{display:flex;justify-content:space-between;align-items:center;font-size:6.5pt;font-weight:700}\n.av .hd .brand{letter-spacing:.35em;font-size:8pt}\n.av .hd h2{margin:3mm 0 0;font-size:17pt;color:#0b3a35}\n.av .row{background:#d5e5ee;margin-top:1.4mm;padding:2.4mm 3mm;font-weight:700;font-size:7.5pt;display:flex;gap:6mm;min-height:7mm}\n.av .row span{flex:1}.av .row span.w2{flex:2}\n.av .row.alt{background:#d5e5ee}\n.av .bar{background:#0f5e5e;color:#fff;text-align:center;font-weight:700;font-size:7pt;padding:1.2mm;margin-top:3mm}\n.av .intro{background:#d5e5ee;margin-top:3mm;padding:3mm 5mm;text-align:center;font-weight:700;font-size:7.3pt;line-height:1.35}\n.av table.c{width:100%;border-collapse:collapse;margin-top:0}\n.av table.c th{background:#0f5e5e;color:#fff;font-size:7.5pt;padding:2.5mm;text-align:center}\n.av table.c td{font-size:7.5pt;font-weight:700;padding:0 2mm;height:8mm;vertical-align:middle}\n.av table.c tr:nth-child(odd) td{background:#eef3f7}.av table.c tr:nth-child(even) td{background:#d5e5ee}\n.av table.c td.o{width:42%}.av table.c td.p{width:14%;text-align:center}\n.av .tot{background:#0f5e5e;color:#fff;font-weight:700;text-align:right;padding:2mm 6mm;font-size:7.5pt;display:flex;justify-content:flex-end;gap:14mm}\n.av table.gr{margin:4mm auto 0;border-collapse:collapse;width:62mm;font-size:7.3pt;text-align:center}\n.av table.gr th{background:#245e66;color:#fff;padding:1.6mm}.av table.gr td{background:#eef3f7;padding:1.6mm;border-bottom:1px solid #fff}\n.av .q{background:#d5e5ee;margin-top:3mm;padding:2mm 3mm;text-align:center;font-weight:700;font-size:7.3pt}\n.av .a{background:#eef3f7;height:19mm}\n.av .a.s{height:13mm}\n.av .sug{background:#d5e5ee;margin-top:5mm;padding:2mm 3mm;text-align:center;font-weight:700;font-size:7.3pt}\n.av .sugb{background:#eef3f7;height:32mm}\n.av .ass{display:flex;gap:10mm;margin-top:12mm;font-size:9pt;color:#0b3a35}.av .ass div{flex:1;border-top:1px solid #b9c9d3;padding-top:2mm}\n.av .parecer{background:#d5e5ee;margin-top:5mm;padding:4mm;text-align:center;font-weight:700;font-size:7.5pt;word-spacing:1mm}\n";
+const DOC_SETORES={
+  uniforme:['Governança','A&B Salão','A&B Cozinha','Recepção','Manutenção'],
+  epi:['A&B Cozinha','Governança','Manutenção'],
+  cracha:['A&B Salão','Recepção','Governança','Manutenção']
+};
+const DOC_NOMES={uniforme:'Termo de Uniforme',cracha:'Termo de Crachá',epi:'Ficha de EPI'};
+function docAplica(tipo,c){ var s=normCargo(c.setor); return DOC_SETORES[tipo].some(function(x){ return normCargo(x)===s; }); }
+function _d(x){ return x?fmD(x):''; }
+function _hojeLonga(){ return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}); }
+
+/* ---- Visualizador (pré-visualização + imprimir / salvar como PDF) ---- */
+function docsMostrar(titulo,corpo){
+  var html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(titulo)+'</title><style>'+DOC_CSS+'</style></head><body>'+corpo+'</body></html>';
+  var ov=document.getElementById('docs-ov'); if(ov) ov.remove();
+  ov=document.createElement('div'); ov.id='docs-ov';
+  ov.innerHTML='<div class="docs-bar"><b>'+esc(titulo)+'</b><span class="tsm tmut">Na janela de impressão, escolha "Salvar como PDF" como destino</span><div style="flex:1"></div><button class="btn btn-p" id="docs-print">Imprimir / Salvar PDF</button><button class="btn btn-s" id="docs-close">Fechar</button></div><iframe id="docs-fr" title="Documentos"></iframe>';
+  document.body.appendChild(ov);
+  var fr=document.getElementById('docs-fr'); fr.srcdoc=html;
+  document.getElementById('docs-print').onclick=function(){ try{ fr.contentWindow.focus(); fr.contentWindow.print(); }catch(e){ toast('Não foi possível abrir a impressão: '+e.message,true); } };
+  document.getElementById('docs-close').onclick=function(){ ov.remove(); };
+}
+
+/* ---- Modelos ---- */
+function docUniforme(c,gestor){
+  var lin=''; for(var i=0;i<6;i++) lin+='<tr><td>&nbsp;</td><td></td><td></td><td></td><td></td></tr>';
+  return '<section class="pg termo"><h1>Termo de Compromisso - Uniformes</h1>'
+  +'<p>Nome: '+esc(c.nome)+'</p><p>Hotel: HOTEL LAGHETTO PEDRAS ALTAS</p>'
+  +'<p>Setor/Função: '+esc(c.setor||'')+(c.cargo?' / '+esc(c.cargo):'')+'</p>'
+  +'<p class="duo"><span>Gestor: '+esc(gestor)+'</span><span>Data de Admissão: '+_d(c.adm)+'</span></p>'
+  +'<p class="j">Eu, qualificado e identificado acima, declaro estar ciente da necessidade e obrigatoriedade da utilização de uniforme profissional e crachá de identificação, conforme as normas e procedimentos da empresa, para o perfeito desempenho das minhas funções. Declaro ainda estar ciente, que os uniformes declarados neste recibo, se adaptam perfeitamente à mim e que recebi as devidas orientações quanto ao uso correto, conservação e finalidade dos mesmos.</p>'
+  +'<p>Sendo assim, comprometo-me a:</p>'
+  +'<ol><li>Fazer uso do uniforme apenas no local de trabalho, de forma regular, abstendo-me de usá-lo para outros fins;</li>'
+  +'<li>Zelar pela guarda, uso e manutenção dos mesmos, seguindo os procedimentos de conservação;</li>'
+  +'<li>Favor não cortar as calças, apenas fazer a bainha da mesma.</li>'
+  +'<li>Restituir à empresa os uniformes e o crachá ou os valores correspondentes, em caso de:<ol>'
+  +'<li>Transferência de função ou sessão, quando não for necessária a utilização do mesmo, no novo local de trabalho;</li>'
+  +'<li>Na eventualidade de afastamento de emprego ou término do contrato de trabalho;</li>'
+  +'<li>No caso de extravio ou qualquer outro oriundo de uso inadequado ou falta de cuidado.</li></ol></li></ol>'
+  +'<p class="j">Autorizo a contratante a descontar de meus vencimentos mensais ou na cessação do meu contrato de trabalho o valor referente ao uniforme e o crachá, caso não haja devolução dos mesmos.</p>'
+  +'<table><thead><tr><th style="width:17%">QUANTIDADE</th><th>UNIFORME</th><th style="width:15%">TAMANHO</th><th style="width:16%">ENTREGUE EM</th><th style="width:17%">DEVOLVIDO EM</th></tr></thead><tbody>'+lin+'</tbody></table>'
+  +'<p class="sig">Gramado RS, &nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</p><div class="linha"></div></section>';
+}
+function docCracha(c){
+  return '<section class="pg crach"><div class="logo"><img src="'+DOC_LOGO+'" alt="Laghetto Hotéis"></div>'
+  +'<h1>TERMO DE RESPONSABILIDADE DE USO E DE CUIDADO COM O CRACHÁ</h1>'
+  +'<table><tr><td>Empregadora: <b>LAGHETTO HOTÉIS LTDA. FILIAL 1</b></td></tr><tr><td>CNPJ: 19.114.125/0002-51</td></tr></table>'
+  +'<table><tr><td>Empregado(a): '+esc(c.nome)+'</td></tr><tr><td>Função: '+esc(c.cargo||'')+'</td></tr><tr><td>CTPS: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</td></tr></table>'
+  +'<p>Por meio deste Termo, declaro me responsabilizar pelo uso e pela conservação do crachá, composto por uma placa de identificação, que me foi entregue no dia &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;, pelo prazo em que me encontrar como empregado(a) desta empresa.</p>'
+  +'<p style="margin-bottom:3pt">Tenho ciência de que:</p>'
+  +'<ul><li><b class="n">(i)</b>O crachá é de propriedade da empregadora;</li>'
+  +'<li><b class="n">(ii)</b>Em caso de extravio ou danos, por minha culpa e que provoque a perda total ou parcial do mesmo, estou ciente da obrigação em ressarcir os prejuízos causados, <b>autorizando desde já o desconto em folha de pagamento</b>;</li>'
+  +'<li><b class="n">(iii)</b>Ao me desligar devo entregar o crachá à empregadora, me comprometendo a devolvê-lo em perfeito estado de conservação, salvo desgaste natural de uso, ou ressarcir o valor do custo vigente.</li></ul>'
+  +'<p class="data">Gramado, &nbsp;&nbsp;&nbsp;&nbsp;de &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;de &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</p><div class="linha"></div>'
+  +'<div class="rod"><img src="'+DOC_FOOT+'" alt=""></div></section>';
+}
+function docEPI(c,itens){
+  function linhas(lista,n){ var h=''; for(var i=0;i<n;i++){ var it=lista[i]; h+='<tr><td class="n">'+(it?esc(it.nome):'&nbsp;')+'</td><td style="text-align:center">'+(it?'1':'')+'</td><td style="text-align:center">'+(it&&it.ca?esc(it.ca):'')+'</td><td></td><td></td><td></td><td></td></tr>'; } return h; }
+  var cab='<thead><tr><th style="width:30%">EQUIPAMENTO</th><th style="width:6%">QTD</th><th style="width:8%">C.A</th><th style="width:15%">DATA ENTREGA</th><th style="width:16%">ASSINATURA</th><th style="width:13%">DATA DEVOL.</th><th style="width:12%">ASSINATURA</th></tr></thead>';
+  var p1=itens.slice(0,10), p2=itens.slice(10,28);
+  return '<section class="pg epi"><table class="box cab"><tr><td style="width:34%"><img src="'+DOC_LOGO+'" alt="Laghetto"></td><td>RECIBO DE ENTREGA DE EPI\'s</td></tr></table>'
+  +'<table class="box"><tr><td style="width:60%;border-top:0">NOME: '+esc(c.nome)+'</td><td style="border-top:0">FUNÇÃO: '+esc(c.cargo||'')+'</td></tr></table>'
+  +'<div class="tx"><p>&nbsp;&nbsp;&nbsp;Declaro haver recebido de empresa LAGHETTO HOTEIS LTDA - FILIAL 1 CNPJ 19.114.125/0002-51, os materiais relacionados abaixo, classificado como Equipamento Individual de Proteção (EPI), para uso exclusivo em horário de serviço.</p>'
+  +'<p>&nbsp;&nbsp;&nbsp;Comprometo-me ainda, a observar as exigências abaixo definidas pela Comissão Interna de Prevenção de acidentes:</p>'
+  +'<ul><li>Zelar pela conservação do(a) mesmo(a) durante o seu uso e enquanto estiver sob minha guarda;</li>'
+  +'<li>Havendo extravio, ou dano por descuido, será debitado em folha de pagamento, o valor correspondente, a critério da direção da empresa;</li>'
+  +'<li>Tendo o material, finalidade específica, não será usado para outro fim que não seja o trabalho, ao qual se destina;</li>'
+  +'<li>Será obrigatório o seu uso, no caso de EPI, para a execução de qualquer tarefa que apresente a necessidade. Não o fazendo, será punido de acordo com as normas previstas na CLT, Portaria nº 3214/78, ou Regulamento da Empresa;</li>'
+  +'<li>Quando o referido equipamento sofrer danos ou estiver em mal estado de conservação, apresentando defeito em uso normal, deverá o seu usuário apresentá-lo junto pelo RH/DP ou órgão competente, solicitando um novo.</li></ul>'
+  +'<p>&nbsp;&nbsp;&nbsp;E por estar de pleno acordo, assino o presente recibo, ciente das informações e orientações recebidas, quanto ao adequado uso e finalidade dos EPI\'s.</p>'
+  +'<div class="assin"><span>Gramado, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;de &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;de &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</span><div class="ln">Assinatura do Funcionário</div></div></div>'
+  +'<table class="g">'+cab+'<tbody>'+linhas(p1,10)+'</tbody></table></section>'
+  +'<section class="pg epi"><table class="g top0">'+cab+'<tbody>'+linhas(p2,24)+'</tbody></table></section>';
+}
+const AV_CRIT=['Rapidez na execução do trabalho','Precisão com que executa as tarefas','Compreensão das instruções recebidas','Conhecimento sobre o trabalho','Organização no trabalho','Iniciativa','Qualidade do trabalho','Pontualidade / Assiduidade','Comportamento / Disciplina','Sociabilidade e trabalho em equipe','Colaboração','Responsabilidade'];
+const AV90_PERGUNTAS=['Que aspectos positivos possui o colaborador para o desenvolvimento das suas funções?','Quais aspectos a serem melhorados?','O colaborador demonstrou iniciativa ao identificar e resolver problemas?','Que metas e objetivos você proporia, na efetivação, ao colaborador?','Você considera o colaborador motivado frente às tarefas que executa? Por quê?','O Colaborador conseguiu se adaptar bem às ferramentas, processos e cultura da rede Laghetto?','Ele apresentou sugestões para a melhoria do trabalho? Quais?','Como você percebe o relacionamento e a colaboração do colaborador com colegas, lideranças e público externo?','De que forma o novo colaborador poderá ser auxiliado?'];
+function _avCab(tipo,c,av){
+  var fim=c.adm?addDias(c.adm,tipo===45?45:90):'';
+  return '<div class="hd"><div class="t"><span>'+(tipo===45?'45 DIAS':'TÉRMINO DE CONTRATO DE EXPERIÊNCIA')+'</span><span class="brand">LAGHETTO</span></div><h2>Avaliação de Desempenho</h2></div>'
+  +'<div class="row"><span>Nome do Colaborador: '+esc(c.nome)+'</span></div>'
+  +'<div class="row"><span>Data Início: '+_d(c.adm)+'</span><span>Data Término Experiência: '+_d(fim)+'</span></div>'
+  +'<div class="row"><span>Cargo: '+esc(c.cargo||'')+'</span><span>Setor: '+esc(c.setor||'')+'</span></div>'
+  +'<div class="row"><span class="w2">Nome do Gestor: '+esc(av.nome||'')+'</span><span>Cargo: '+esc(av.cargo||'')+'</span><span>Setor: '+esc(av.setor||'')+'</span></div>'
+  +'<div class="row"><span>Data de Preenchimento da Ficha: '+_d(av.data)+'</span></div>';
+}
+function _avTabela(comCrit){
+  return '<div class="bar">Pontue de 1 a 5 - Sendo 01 Insuficiente e 05 Excelente (para casas decimais, use a vírgula. Ex: 4,5)</div>'
+  +'<table class="c"><thead><tr><th style="text-align:left">'+(comCrit?'Critérios':'&nbsp;')+'</th><th>Observações'+(comCrit?' Obrigatórias':'')+'</th><th>Pontos</th></tr></thead><tbody>'
+  +AV_CRIT.map(function(t,i){ return '<tr><td>'+(i+1)+' - '+t+'</td><td class="o"></td><td class="p"></td></tr>'; }).join('')+'</tbody></table>'
+  +'<div class="tot"><span>TOTAL:</span><span>0,00</span></div>'
+  +'<table class="gr"><thead><tr><th>Grau</th><th>Nota</th></tr></thead><tbody><tr><td>Insuficiente</td><td>1,0 a 2,0</td></tr><tr><td>Regular</td><td>2,1 a 4,0</td></tr><tr><td>Ótimo</td><td>4,1 a 5,0</td></tr></tbody></table>';
+}
+function docAval45(c,av){
+  return '<section class="pg av">'+_avCab(45,c,av)+_avTabela(true)
+  +'<div class="sug">Você tem alguma sugestão a apresentar para melhorar o desempenho de suas tarefas?</div><div class="sugb"></div>'
+  +'<div class="ass"><div>Assinatura do Gestor</div><div>Assinatura do Colaborador</div></div></section>';
+}
+function docAval90(c,av){
+  var q=function(i){ return '<div class="q">'+(i+1)+'. '+AV90_PERGUNTAS[i]+'</div><div class="a'+(i>=4?' s':'')+'"></div>'; };
+  var p1='<section class="pg av">'+_avCab(90,c,av)
+   +'<div class="intro">Neste ambiente seguro de avaliação, o gestor avaliará o colaborador com relação ao seu desempenho na área e na função que trabalhou durante o período de experiência. Por favor, gestor, responda as questões abaixo.</div>';
+  for(var i=0;i<7;i++) p1+=q(i);
+  p1+='</section>';
+  var p2='<section class="pg av"><div class="hd"><div class="t"><span>TÉRMINO DE CONTRATO DE EXPERIÊNCIA</span><span class="brand">LAGHETTO</span></div><h2>Avaliação de Desempenho</h2></div>'+q(7)+q(8)
+   +_avTabela(false)
+   +'<div class="parecer">Parecer final aos 90 dias de empresa: &nbsp;( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) EFETIVADO &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;( &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;) DESLIGADO</div>'
+   +'<div class="ass"><div>Assinatura do Gestor</div><div>Assinatura do Colaborador</div></div></section>';
+  return p1+p2;
+}
+
+/* ---- Lista de EPI por função ---- */
+// As funções ficam guardadas no próprio tipo de EPI (campo "setores"), com o prefixo
+// "fn:" (função) e "nt:" (observação). Assim não é preciso criar coluna nova no banco.
+const EPI_BLOCOS_MANUT=['Dia a dia','Trabalho em altura','Trabalho elétrico','Trabalho com pintura'];
+const EPI_LISTA_PADRAO=[
+  {fn:'Camareira',itens:['Luva ranhadura amarela (punho maior)','Luva nitrílica','Protetor auricular','Máscara','Óculos','Sapato']},
+  {fn:'Auxiliar de Limpeza',itens:['Luva ranhadura amarela (punho maior)','Luva nitrílica','Protetor auricular','Máscara','Óculos','Sapato']},
+  {fn:'Auxiliar de Cozinha',itens:['Luva ranhadura amarela (punho maior)','Luva nitrílica','Máscara','Óculos','Sapato','Avental de PVC']},
+  {fn:'Cozinheiro',itens:[['Luva ranhadura amarela (punho maior)','Se for fazer alguma atividade de limpeza.'],'Luva nitrílica','Máscara','Óculos','Sapato',['Japona térmica p/ câmera fria','Não precisa ser uma para cada pessoa. Uma para o setor é o suficiente.'],['Calça térmica p/ câmera fria','Em caso de ficar muito tempo exposto à temperatura.'],'Luva térmica para uso no forno']},
+  {fn:'Manutencionista|Dia a dia',itens:['Sapatão','Máscara com respirador','Protetor auricular']},
+  {fn:'Manutencionista|Trabalho em altura',itens:['Cinto','Capacete']},
+  {fn:'Manutencionista|Trabalho elétrico',itens:['Luva específica','Sapato específico','Óculos']},
+  {fn:'Manutencionista|Trabalho com pintura',itens:['Sapatão','Luva','Avental','Máscara']}
+];
+function epiFuncaoDe(c){
+  var n=normCargo(c.cargo); if(!n) return null;
+  if(n.indexOf('camareira')>-1) return 'Camareira';
+  if(n.indexOf('limpeza')>-1) return 'Auxiliar de Limpeza';
+  if(n.indexOf('cozinha')>-1||n.indexOf('cozinheiro')>-1||n.indexOf('confeit')>-1){
+    if(/^(aux|auxiliar)/.test(n)) return 'Auxiliar de Cozinha';
+    return 'Cozinheiro';
+  }
+  if(n.indexOf('manutenc')>-1) return 'Manutencionista';
+  return null;
+}
+function epiChavesDe(fn){ return fn==='Manutencionista' ? EPI_BLOCOS_MANUT.map(function(b){ return 'Manutencionista|'+b; }) : (fn?[fn]:[]); }
+function epiTagsFn(t){ return (t.setores||[]).filter(function(s){ return String(s).indexOf('fn:')===0; }).map(function(s){ return s.slice(3); }); }
+function epiNota(t,chave){ var p='nt:'+chave+'|'; var x=(t.setores||[]).find(function(s){ return String(s).indexOf(p)===0; }); return x?x.slice(p.length):''; }
+function epiSetoresReais(t){ return (t.setores||[]).filter(function(s){ return !/^(fn|nt):/.test(String(s)); }); }
+function epiItensChave(chave){ return gEPITipos().filter(function(t){ return epiTagsFn(t).indexOf(chave)>-1; }); }
+function epiCarregarListaPadrao(){
+  var T=gEPITipos(), novos=0, ligados=0;
+  EPI_LISTA_PADRAO.forEach(function(g){
+    g.itens.forEach(function(it){
+      var nome=Array.isArray(it)?it[0]:it, nota=Array.isArray(it)?it[1]:'';
+      var t=T.find(function(x){ return normCargo(x.nome)===normCargo(nome); });
+      if(!t){ t={id:uid(),nome:nome,ca:'',valMeses:null,setores:[]}; T.push(t); novos++; }
+      t.setores=t.setores||[];
+      if(t.setores.indexOf('fn:'+g.fn)<0){ t.setores.push('fn:'+g.fn); ligados++; }
+      if(nota&&!t.setores.some(function(s){ return String(s).indexOf('nt:'+g.fn+'|')===0; })) t.setores.push('nt:'+g.fn+'|'+nota);
+    });
+  });
+  sD('epi_tipos',T);
+  renderCfgEPI();
+  toast('Lista padrão carregada: '+novos+' tipo(s) novo(s), '+ligados+' vínculo(s) com função. Preencha o C.A. de cada um.');
+}
+
+/* ---- Pendências de ficha de EPI (alertas) ---- */
+function epiPendencias(){
+  var hj=hoje(), em30=addDias(hj,30);
+  var colabs=gD('colabs').filter(function(c){ return c.status!=='desligado'&&docAplica('epi',c); });
+  var ent=gEPIEntregas(); var r={vencida:[],vencendo:[],semFicha:[]};
+  colabs.forEach(function(c){
+    var mine=ent.filter(function(e){ return e.colabId===c.id; });
+    if(!mine.length){ if(epiFuncaoDe(c)) r.semFicha.push(c); return; }
+    if(mine.some(function(e){ return e.revisao&&e.revisao<hj; })) r.vencida.push(c);
+    else if(mine.some(function(e){ return e.revisao&&e.revisao<=em30; })) r.vencendo.push(c);
+  });
+  return r;
+}
+
+/* ---- Gerador de documentos (modal) ---- */
+var DG={ids:new Set(),epi:{}};
+function _dgAtivos(){ return gD('colabs').filter(function(c){ return c.status!=='desligado'&&(docAplica('uniforme',c)||docAplica('cracha',c)||docAplica('epi',c)); }).sort(function(a,b){ return (a.setor||'').localeCompare(b.setor||'')||a.nome.localeCompare(b.nome); }); }
+function abrirDocsGer(idsPre,tiposPre,setorPre){
+  var todos=_dgAtivos();
+  DG.ids=new Set(idsPre&&idsPre.length?idsPre:[]); DG.epi={};
+  var tp=tiposPre||['uniforme','cracha','epi'];
+  ['uniforme','cracha','epi'].forEach(function(t){ document.getElementById('dg-t-'+t).checked=tp.indexOf(t)>-1; });
+  var setores=[]; todos.forEach(function(c){ if(setores.indexOf(c.setor)<0) setores.push(c.setor); });
+  var sel=document.getElementById('dg-setor');
+  sel.innerHTML='<option value="">Todos os setores</option>'+setores.map(function(s){ return '<option value="'+esc(s)+'">'+esc(s)+'</option>'; }).join('');
+  sel.value=setorPre||'';
+  document.getElementById('dg-gestor').value=(function(){ try{ return localStorage.getItem('dp_gestor_termo')||'Eduardo Rohden'; }catch(e){ return 'Eduardo Rohden'; } })();
+  if(!(idsPre&&idsPre.length)) _dgVisiveis().forEach(function(c){ DG.ids.add(c.id); });
+  dgRender(); aMo('m-docs-ger');
+}
+function _dgTipos(){ var t=[]; ['uniforme','cracha','epi'].forEach(function(k){ if(document.getElementById('dg-t-'+k).checked) t.push(k); }); return t; }
+function _dgVisiveis(){ var s=document.getElementById('dg-setor').value; return _dgAtivos().filter(function(c){ return !s||c.setor===s; }); }
+function dgToggleTodos(on){ _dgVisiveis().forEach(function(c){ if(on) DG.ids.add(c.id); else DG.ids.delete(c.id); }); dgRender(); }
+function dgMarca(id,on){ if(on) DG.ids.add(id); else DG.ids.delete(id); dgRender(true); }
+function dgEpiMarca(k,on){ DG.epi[k]=on; }
+function _dgEpiPadrao(chave,t){ if(epiNota(t,chave)) return false; if(chave.indexOf('Manutencionista|')===0) return chave==='Manutencionista|Dia a dia'; return true; }
+function _dgEpiOn(chave,t){ var k=chave+'#'+t.id; return (k in DG.epi)?DG.epi[k]:_dgEpiPadrao(chave,t); }
+function dgRender(soEpi){
+  var tipos=_dgTipos(), vis=_dgVisiveis();
+  if(!soEpi){
+    document.getElementById('dg-lista').innerHTML=vis.map(function(c){
+      var tags=['uniforme','cracha','epi'].filter(function(k){ return tipos.indexOf(k)>-1&&docAplica(k,c); }).map(function(k){ return '<span class="badge b-gy" style="font-size:9px">'+({uniforme:'Uniforme',cracha:'Crachá',epi:'EPI'}[k])+'</span>'; }).join(' ');
+      return '<label style="display:flex;align-items:center;gap:8px;padding:5px 4px;border-bottom:1px solid var(--border);cursor:pointer"><input type="checkbox" '+(DG.ids.has(c.id)?'checked':'')+' onchange="dgMarca(\''+c.id+'\',this.checked)"><span style="flex:1"><b style="font-weight:500">'+esc(c.nome)+'</b> <span class="tsm tmut">'+esc(c.cargo||'—')+' · '+esc(c.setor||'—')+'</span></span>'+(tags||'<span class="tsm tmut">sem documento neste filtro</span>')+'</label>';
+    }).join('')||'<div class="tsm tmut" style="padding:10px">Nenhum colaborador nos setores com documento.</div>';
+  }
+  // itens de EPI por função
+  var box=document.getElementById('dg-epi'), sel=_dgAtivos().filter(function(c){ return DG.ids.has(c.id)&&docAplica('epi',c); });
+  if(tipos.indexOf('epi')<0||!sel.length){ box.innerHTML=''; box.style.display='none'; }
+  else {
+    var fns=[]; sel.forEach(function(c){ var f=epiFuncaoDe(c); if(f&&fns.indexOf(f)<0) fns.push(f); });
+    var semFn=sel.filter(function(c){ return !epiFuncaoDe(c); }).length;
+    box.style.display='block';
+    var h='<div style="font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin:12px 0 6px">Itens da ficha de EPI por função</div>';
+    if(!fns.length) h+='<div class="tsm tmut">Nenhuma função com lista de EPI entre os selecionados; a ficha sai com a tabela em branco.</div>';
+    fns.forEach(function(f){
+      h+='<div style="border:1px solid var(--border);border-radius:var(--radius);padding:8px 10px;margin-bottom:6px"><div style="font-weight:600;font-size:12.5px;margin-bottom:4px">'+esc(f)+(f==='Manutencionista'?' <span class="tsm tmut" style="font-weight:400">— marque os blocos conforme a atividade</span>':'')+'</div>';
+      var achou=false;
+      epiChavesDe(f).forEach(function(ch){
+        var its=epiItensChave(ch); if(!its.length) return; achou=true;
+        if(ch.indexOf('|')>-1) h+='<div class="tsm" style="font-weight:600;margin:6px 0 2px">'+esc(ch.split('|')[1])+'</div>';
+        its.forEach(function(t){ var nota=epiNota(t,ch);
+          h+='<label style="display:flex;gap:7px;align-items:flex-start;padding:2px 0;font-size:12.5px;cursor:pointer"><input type="checkbox" style="margin-top:2px" '+(_dgEpiOn(ch,t)?'checked':'')+' onchange="dgEpiMarca(\''+ch.replace(/'/g,"\\'")+'#'+t.id+'\',this.checked)"><span>'+esc(t.nome)+(t.ca?' <span class="tsm tmut">CA '+esc(t.ca)+'</span>':'')+(nota?' <span class="tsm tmut">· '+esc(nota)+'</span>':'')+'</span></label>';
+        });
+      });
+      if(!achou) h+='<div class="tsm tmut">Sem itens cadastrados. Em Configurações > EPI use "Carregar lista padrão".</div>';
+      h+='</div>';
+    });
+    if(semFn) h+='<div class="tsm tmut">'+semFn+' colaborador(es) sem função na lista de EPI: a ficha sai com a tabela em branco.</div>';
+    box.innerHTML=h;
+  }
+  var n=0; _dgAtivos().filter(function(c){ return DG.ids.has(c.id); }).forEach(function(c){ tipos.forEach(function(k){ if(docAplica(k,c)) n+= (k==='epi'?2:1); }); });
+  document.getElementById('dg-resumo').textContent=DG.ids.size+' colaborador(es) selecionado(s) · '+n+' página(s)';
+}
+function _dgItensEPI(c){
+  var f=epiFuncaoDe(c), vistos={}, out=[];
+  epiChavesDe(f).forEach(function(ch){ epiItensChave(ch).forEach(function(t){ if(_dgEpiOn(ch,t)&&!vistos[t.id]){ vistos[t.id]=1; out.push({nome:t.nome,ca:t.ca}); } }); });
+  return out;
+}
+function dgGerar(){
+  var tipos=_dgTipos(); if(!tipos.length){ toast('Marque ao menos um documento',true); return; }
+  var colabs=_dgAtivos().filter(function(c){ return DG.ids.has(c.id); });
+  if(!colabs.length){ toast('Selecione ao menos um colaborador',true); return; }
+  var gestor=(document.getElementById('dg-gestor').value||'').trim()||'Eduardo Rohden';
+  try{ localStorage.setItem('dp_gestor_termo',gestor); }catch(e){}
+  var partes=[], cont={uniforme:0,cracha:0,epi:0};
+  ['uniforme','cracha','epi'].forEach(function(k){
+    if(tipos.indexOf(k)<0) return;
+    colabs.filter(function(c){ return docAplica(k,c); }).forEach(function(c){
+      cont[k]++; partes.push(k==='uniforme'?docUniforme(c,gestor):k==='cracha'?docCracha(c):docEPI(c,_dgItensEPI(c)));
+    });
+  });
+  if(!partes.length){ toast('Nenhum dos selecionados tem documento neste filtro de setor',true); return; }
+  fMo('m-docs-ger');
+  var PL={uniforme:['termo de uniforme','termos de uniforme'],cracha:['termo de crachá','termos de crachá'],epi:['ficha de EPI','fichas de EPI']};
+  var resumo=[]; ['uniforme','cracha','epi'].forEach(function(k){ if(cont[k]) resumo.push(cont[k]+' '+PL[k][cont[k]>1?1:0]); });
+  docsMostrar('Documentos: '+resumo.join(', '),partes.join(''));
+}
+
+/* ---- Avaliação de experiência (45 / 90 dias) ---- */
+function avaliadoresDe(c){
+  var meu=nivelCargo(c.cargo), ab=normCargo(c.setor).indexOf('a&b')===0;
+  var cand=gD('colabs').filter(function(x){
+    if(x.id===c.id||x.status==='desligado') return false;
+    var mesmo=ab?normCargo(x.setor).indexOf('a&b')===0:normCargo(x.setor)===normCargo(c.setor);
+    if(!mesmo) return false;
+    var nv=nivelCargo(x.cargo);
+    return (nv<meu&&nv!==99)||(x.lider==='sim'&&nv<=meu);
+  });
+  function chave(x){ var nv=nivelCargo(x.cargo); return nv===2?0:nv===1?1:2+Math.abs(meu-nv); }
+  return cand.sort(function(a,b){ return chave(a)-chave(b)||a.nome.localeCompare(b.nome); });
+}
+function abrirAvalExp(colabId,tipoPre){
+  var C=gD('colabs').filter(function(c){ return c.status!=='desligado'&&c.adm; }).sort(function(a,b){ return (b.contrato==='experiencia')-(a.contrato==='experiencia')||a.nome.localeCompare(b.nome); });
+  document.getElementById('ax-colab').innerHTML=C.map(function(c){ return '<option value="'+c.id+'">'+esc(c.nome)+' · '+esc(c.cargo||'—')+(c.contrato==='experiencia'?' · experiência':'')+'</option>'; }).join('');
+  if(colabId) document.getElementById('ax-colab').value=colabId;
+  var c0=C.find(function(c){ return c.id===document.getElementById('ax-colab').value; });
+  var tipo=tipoPre||(c0&&c0.adm&&(-diasAte(c0.adm))>45?90:45);
+  document.getElementById('ax-tipo').value=String(tipo);
+  document.getElementById('ax-data').value=hoje();
+  axAtualizar(); aMo('m-aval-exp');
+}
+function axAtualizar(){
+  var c=gD('colabs').find(function(x){ return x.id===document.getElementById('ax-colab').value; }); if(!c) return;
+  var lista=avaliadoresDe(c), s=document.getElementById('ax-aval');
+  s.innerHTML=lista.map(function(x){ return '<option value="'+x.id+'">'+esc(x.nome)+' · '+esc(x.cargo||'—')+'</option>'; }).join('')+'<option value="">Outro (digitar abaixo)</option>';
+  s.value=lista.length?lista[0].id:'';
+  axManual();
+}
+function axManual(){
+  var id=document.getElementById('ax-aval').value, x=gD('colabs').find(function(c){ return c.id===id; });
+  document.getElementById('ax-nome').value=x?x.nome:'';
+  document.getElementById('ax-cargo').value=x?(x.cargo||''):'';
+  document.getElementById('ax-setor').value=x?(x.setor||''):((gD('colabs').find(function(c){ return c.id===document.getElementById('ax-colab').value; })||{}).setor||'');
+}
+function axGerar(){
+  var c=gD('colabs').find(function(x){ return x.id===document.getElementById('ax-colab').value; });
+  if(!c){ toast('Selecione o colaborador',true); return; }
+  var tipo=parseInt(document.getElementById('ax-tipo').value)===90?90:45;
+  var av={nome:document.getElementById('ax-nome').value.trim(),cargo:document.getElementById('ax-cargo').value.trim(),setor:document.getElementById('ax-setor').value.trim(),data:document.getElementById('ax-data').value};
+  fMo('m-aval-exp');
+  docsMostrar('Avaliação de '+tipo+' dias — '+c.nome, tipo===45?docAval45(c,av):docAval90(c,av));
+}
+
+/* ---- Contratos de experiência no Dashboard ---- */
+function expProrrogado(colabId){ return gD('historico').some(function(h){ return h.colabId===colabId&&h.tipo==='contrato'&&String(h.desc||'').indexOf('Experiência prorrogada')===0; }); }
+function expProrrogar(id){
+  var c=gD('colabs').find(function(x){ return x.id===id; }); if(!c) return;
+  conf('Prorrogar a experiência de '+c.nome+' para 90 dias? (termina em '+fmD(addDias(c.adm,90))+')',function(){
+    addHistItem(id,'contrato','Experiência prorrogada de 45 para 90 dias (término em '+fmD(addDias(c.adm,90))+')',hoje());
+    toast('Prorrogação registrada no histórico.'); renderDash();
+  },'Prorrogar');
+}
+function expEfetivar(id){
+  var c=gD('colabs').find(function(x){ return x.id===id; }); if(!c) return;
+  conf('Efetivar '+c.nome+'? O contrato passa para CLT Efetivo e o status para Ativo.',function(){
+    var C=gD('colabs'), i=C.findIndex(function(x){ return x.id===id; });
+    C[i].contrato='clt'; if(C[i].status==='experiencia') C[i].status='ativo';
+    sD('colabs',C,id);
+    addHistItem(id,'contrato','Efetivado (CLT) ao fim da experiência',hoje());
+    toast(c.nome+' efetivado(a).'); renderDash(); if(typeof renderColabs==='function') renderColabs();
+  },'Efetivar');
+}
+function renderDashExperiencia(colabs){
+  var el=document.getElementById('dash-contratos'); if(!el) return;
+  var L=colabs.filter(function(c){ return c.contrato==='experiencia'&&c.adm; }).map(function(c){
+    var dia=-diasAte(c.adm), d45=addDias(c.adm,45), d90=addDias(c.adm,90), prorr=expProrrogado(c.id);
+    var fase=dia<=45?45:90, venc=fase===45?d45:d90, dv=diasAte(venc), vencida=dia>90;
+    return {c:c,dia:dia,fase:fase,venc:venc,dv:dv,vencida:vencida,prorr:prorr};
+  }).sort(function(a,b){ return (a.vencida?-9999:a.dv)-(b.vencida?-9999:b.dv); });
+  el.innerHTML=L.map(function(x){
+    var cor=x.vencida?'var(--red)':x.dv<=7?'var(--red)':x.dv<=15?'var(--orange)':'var(--verde)';
+    var txt=x.vencida?'Experiência passou de 90 dias':('Dia '+x.dia+' · '+(x.fase===45?'avaliação de 45 dias':'avaliação de 90 dias')+' em '+fmD(x.venc));
+    var btns='<button class="btn btn-p btn-sm" onclick="abrirAvalExp(\''+x.c.id+'\','+x.fase+')">Avaliação '+x.fase+'d (PDF)</button>';
+    if(x.fase===45&&!x.prorr&&!x.vencida) btns+='<button class="btn btn-s btn-sm" onclick="expProrrogar(\''+x.c.id+'\')">Prorrogar p/ 90d</button>';
+    btns+='<button class="btn btn-g btn-sm" onclick="expEfetivar(\''+x.c.id+'\')">Efetivar</button><button class="btn btn-d btn-sm" onclick="abrirDesligamento(\''+x.c.id+'\')">Desligar</button>';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:9px 11px;background:var(--surface2);border:1px solid var(--border);border-radius:var(--radius);flex-wrap:wrap">'
+      +'<div style="width:38px;height:38px;border-radius:8px;background:'+cor+';color:#fff;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:9px;font-weight:700;flex-shrink:0"><span style="font-size:14px;line-height:1;font-family:\'DM Mono\',monospace">'+(x.vencida?'!':(x.dv===0?'hj':Math.abs(x.dv)))+'</span><span>'+(x.vencida?'':x.dv<0?'atras.':'d')+'</span></div>'
+      +'<div style="flex:1;min-width:190px"><div style="font-size:13px;font-weight:500">'+esc(x.c.nome)+(x.prorr?' <span class="badge b-bl" style="font-size:9px">Prorrogado</span>':'')+'</div><div class="tsm tmut">'+esc(x.c.cargo||'—')+' · '+esc(x.c.setor||'—')+' · '+txt+'</div></div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+btns+'</div></div>';
+  }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhum colaborador em contrato de experiência</div>';
 }
 
 /* ===== INIT ===== */
