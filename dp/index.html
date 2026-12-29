@@ -382,6 +382,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
       <div id="dash-alertas" class="mb4"></div>
       <div class="sg" id="dash-stats"></div>
       <div class="card"><div class="card-hdr"><span class="card-title">Contratos de experiência (45 e 90 dias)</span><button class="btn btn-s btn-sm" onclick="abrirAvalExp()">📄 Gerar avaliação (PDF)</button></div><div class="card-body" id="dash-contratos" style="display:flex;flex-direction:column;gap:6px"></div></div>
+      <div class="card mt4"><div class="card-hdr"><span class="card-title">Avaliações anuais (1 ano de casa)</span><span class="tsm tmut" id="dash-anuais-n"></span><button class="btn btn-s btn-sm" onclick="abrirAvalExp(null,'anual')">Gerar avaliação anual (PDF)</button></div><div class="card-body" id="dash-anuais" style="display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto"></div></div>
       <div class="g2 mt4">
         <div class="card">
           <div class="card-hdr"><span class="card-title">Aniversários do mês</span><button class="btn btn-s btn-sm" onclick="navTo(document.querySelector('[data-page=calendario]'))">Abrir calendário</button></div>
@@ -1292,11 +1293,11 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 <!-- MODAL: AVALIAÇÃO DE EXPERIÊNCIA (45 / 90 DIAS) EM PDF -->
 <div class="mo" id="m-aval-exp">
   <div class="md" style="max-width:560px">
-    <div class="mh"><div class="mt">Avaliação de experiência em PDF</div><button class="mc" onclick="fMo('m-aval-exp')">✕</button></div>
+    <div class="mh"><div class="mt">Avaliação de desempenho em PDF</div><button class="mc" onclick="fMo('m-aval-exp')">✕</button></div>
     <div class="mb">
       <div class="fg">
         <div class="fgr full"><label>Colaborador *</label><select id="ax-colab" onchange="axAtualizar()"></select></div>
-        <div class="fgr"><label>Avaliação</label><select id="ax-tipo"><option value="45">45 dias</option><option value="90">90 dias</option></select></div>
+        <div class="fgr"><label>Avaliação</label><select id="ax-tipo"><option value="45">45 dias</option><option value="90">90 dias</option><option value="anual">1 ano (anual)</option></select></div>
         <div class="fgr"><label>Data de preenchimento</label><input type="date" id="ax-data"></div>
         <div class="fgr full"><label>Avaliador (supervisor do setor)</label><select id="ax-aval" onchange="axManual()"></select></div>
         <div class="fgr"><label>Nome do gestor</label><input type="text" id="ax-nome"></div>
@@ -2120,6 +2121,7 @@ function renderDash(){
 
   // Contratos de experiência (45 e 90 dias) com ações
   renderDashExperiencia(colabs);
+  renderDashAnuais(colabs);
 
   // Aniversários do mês
   const mesAtual=new Date().getMonth()+1;
@@ -4915,9 +4917,24 @@ function docAplica(tipo,c){ var s=normCargo(c.setor); return DOC_SETORES[tipo].s
 function _d(x){ return x?fmD(x):''; }
 function _hojeLonga(){ return new Date().toLocaleDateString('pt-BR',{day:'2-digit',month:'long',year:'numeric'}); }
 
+const DOC_CSS_X="*{-webkit-print-color-adjust:exact;print-color-adjust:exact}\n"
++".av .hd,.av .row,.av .q,.av .a,.av .sug,.av .sugb,.av .intro,.av .parecer,.av .bar,.av .tot{border:.3mm solid #8fb0c0}\n"
++".av table.c{border:.3mm solid #8fb0c0}.av table.c th{border:.3mm solid #0f5e5e}.av table.c td{border:.3mm solid #8fb0c0}\n"
++".av table.gr{border:.3mm solid #8fb0c0}.av table.gr td{border:.3mm solid #b9c9d3}\n"
++".av .ass div{border-top:.3mm solid #5f7f8e}\n"
++".av .an-hd{display:flex;justify-content:space-between;align-items:center;font-size:7pt;font-weight:700;padding:0 2mm}\n"
++".av .an-hd .brand{letter-spacing:.35em;font-size:8.5pt}\n"
++".av h2.an{text-align:center;font-size:15pt;color:#0b3a35;margin:5mm 0 5mm}\n"
++".av table.c td.pl{width:21%;text-align:center;background:#fff!important;font-size:7.5pt}\n"
++".av table.c td.cr{width:33%;text-align:center;font-size:7.3pt;line-height:1.25;padding:1.2mm 2mm}\n"
++".av table.c td.o{width:35%}.av table.c td.p{width:11%}\n"
++".av .assbox{background:#eef3f7;border:.3mm solid #8fb0c0;margin-top:9mm;padding:12mm 8mm 6mm}\n"
++".av .assbox .ass{margin-top:0}\n"
++".epi table.g.dense td{height:6.6mm}.epi table.g.dense{margin-top:8mm}\n";
+
 /* ---- Visualizador (pré-visualização + imprimir / salvar como PDF) ---- */
 function docsMostrar(titulo,corpo){
-  var html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(titulo)+'</title><style>'+DOC_CSS+'</style></head><body>'+corpo+'</body></html>';
+  var html='<!DOCTYPE html><html lang="pt-BR"><head><meta charset="utf-8"><title>'+esc(titulo)+'</title><style>'+DOC_CSS+DOC_CSS_X+'</style></head><body>'+corpo+'</body></html>';
   var ov=document.getElementById('docs-ov'); if(ov) ov.remove();
   ov=document.createElement('div'); ov.id='docs-ov';
   ov.innerHTML='<div class="docs-bar"><b>'+esc(titulo)+'</b><span class="tsm tmut">Na janela de impressão, escolha "Salvar como PDF" como destino</span><div style="flex:1"></div><button class="btn btn-p" id="docs-print">Imprimir / Salvar PDF</button><button class="btn btn-s" id="docs-close">Fechar</button></div><iframe id="docs-fr" title="Documentos"></iframe>';
@@ -4963,7 +4980,7 @@ function docCracha(c){
 function docEPI(c,itens){
   function linhas(lista,n){ var h=''; for(var i=0;i<n;i++){ var it=lista[i]; h+='<tr><td class="n">'+(it?esc(it.nome):'&nbsp;')+'</td><td style="text-align:center">'+(it?'1':'')+'</td><td style="text-align:center">'+(it&&it.ca?esc(it.ca):'')+'</td><td></td><td></td><td></td><td></td></tr>'; } return h; }
   var cab='<thead><tr><th style="width:30%">EQUIPAMENTO</th><th style="width:6%">QTD</th><th style="width:8%">C.A</th><th style="width:15%">DATA ENTREGA</th><th style="width:16%">ASSINATURA</th><th style="width:13%">DATA DEVOL.</th><th style="width:12%">ASSINATURA</th></tr></thead>';
-  var p1=itens.slice(0,10), p2=itens.slice(10,28);
+  var nl=Math.max(10,Math.min(itens.length,16)), p1=itens.slice(0,nl), p2=itens.slice(nl,nl+24);
   return '<section class="pg epi"><table class="box cab"><tr><td style="width:34%"><img src="'+DOC_LOGO+'" alt="Laghetto"></td><td>RECIBO DE ENTREGA DE EPI\'s</td></tr></table>'
   +'<table class="box"><tr><td style="width:60%;border-top:0">NOME: '+esc(c.nome)+'</td><td style="border-top:0">FUNÇÃO: '+esc(c.cargo||'')+'</td></tr></table>'
   +'<div class="tx"><p>&nbsp;&nbsp;&nbsp;Declaro haver recebido de empresa LAGHETTO HOTEIS LTDA - FILIAL 1 CNPJ 19.114.125/0002-51, os materiais relacionados abaixo, classificado como Equipamento Individual de Proteção (EPI), para uso exclusivo em horário de serviço.</p>'
@@ -4975,8 +4992,8 @@ function docEPI(c,itens){
   +'<li>Quando o referido equipamento sofrer danos ou estiver em mal estado de conservação, apresentando defeito em uso normal, deverá o seu usuário apresentá-lo junto pelo RH/DP ou órgão competente, solicitando um novo.</li></ul>'
   +'<p>&nbsp;&nbsp;&nbsp;E por estar de pleno acordo, assino o presente recibo, ciente das informações e orientações recebidas, quanto ao adequado uso e finalidade dos EPI\'s.</p>'
   +'<div class="assin"><span>Gramado, &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;de &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;de &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;.</span><div class="ln">Assinatura do Funcionário</div></div></div>'
-  +'<table class="g">'+cab+'<tbody>'+linhas(p1,10)+'</tbody></table></section>'
-  +'<section class="pg epi"><table class="g top0">'+cab+'<tbody>'+linhas(p2,24)+'</tbody></table></section>';
+  +'<table class="g'+(nl>10?' dense':'')+'">'+cab+'<tbody>'+linhas(p1,nl)+'</tbody></table></section>'
+  +(p2.length?'<section class="pg epi"><table class="g top0">'+cab+'<tbody>'+linhas(p2,Math.max(24,p2.length))+'</tbody></table></section>':'');
 }
 const AV_CRIT=['Rapidez na execução do trabalho','Precisão com que executa as tarefas','Compreensão das instruções recebidas','Conhecimento sobre o trabalho','Organização no trabalho','Iniciativa','Qualidade do trabalho','Pontualidade / Assiduidade','Comportamento / Disciplina','Sociabilidade e trabalho em equipe','Colaboração','Responsabilidade'];
 const AV90_PERGUNTAS=['Que aspectos positivos possui o colaborador para o desenvolvimento das suas funções?','Quais aspectos a serem melhorados?','O colaborador demonstrou iniciativa ao identificar e resolver problemas?','Que metas e objetivos você proporia, na efetivação, ao colaborador?','Você considera o colaborador motivado frente às tarefas que executa? Por quê?','O Colaborador conseguiu se adaptar bem às ferramentas, processos e cultura da rede Laghetto?','Ele apresentou sugestões para a melhoria do trabalho? Quais?','Como você percebe o relacionamento e a colaboração do colaborador com colegas, lideranças e público externo?','De que forma o novo colaborador poderá ser auxiliado?'];
@@ -5198,7 +5215,7 @@ function abrirAvalExp(colabId,tipoPre){
   document.getElementById('ax-colab').innerHTML=C.map(function(c){ return '<option value="'+c.id+'">'+esc(c.nome)+' · '+esc(c.cargo||'—')+(c.contrato==='experiencia'?' · experiência':'')+'</option>'; }).join('');
   if(colabId) document.getElementById('ax-colab').value=colabId;
   var c0=C.find(function(c){ return c.id===document.getElementById('ax-colab').value; });
-  var tipo=tipoPre||(c0&&c0.adm&&(-diasAte(c0.adm))>45?90:45);
+  var tipo=tipoPre||(c0&&c0.adm&&c0.contrato!=='experiencia'&&(-diasAte(c0.adm))>=365?'anual':(c0&&c0.adm&&(-diasAte(c0.adm))>45?90:45));
   document.getElementById('ax-tipo').value=String(tipo);
   document.getElementById('ax-data').value=hoje();
   axAtualizar(); aMo('m-aval-exp');
@@ -5219,10 +5236,11 @@ function axManual(){
 function axGerar(){
   var c=gD('colabs').find(function(x){ return x.id===document.getElementById('ax-colab').value; });
   if(!c){ toast('Selecione o colaborador',true); return; }
-  var tipo=parseInt(document.getElementById('ax-tipo').value)===90?90:45;
+  var tv=document.getElementById('ax-tipo').value, tipo=tv==='anual'?'anual':(parseInt(tv)===90?90:45);
   var av={nome:document.getElementById('ax-nome').value.trim(),cargo:document.getElementById('ax-cargo').value.trim(),setor:document.getElementById('ax-setor').value.trim(),data:document.getElementById('ax-data').value};
   fMo('m-aval-exp');
-  docsMostrar('Avaliação de '+tipo+' dias — '+c.nome, tipo===45?docAval45(c,av):docAval90(c,av));
+  if(tipo==='anual') docsMostrar('Avaliação anual — '+c.nome, docAvalAnual(c,av));
+  else docsMostrar('Avaliação de '+tipo+' dias — '+c.nome, tipo===45?docAval45(c,av):docAval90(c,av));
 }
 
 /* ---- Contratos de experiência no Dashboard ---- */
@@ -5262,6 +5280,68 @@ function renderDashExperiencia(colabs){
       +'<div style="flex:1;min-width:190px"><div style="font-size:13px;font-weight:500">'+esc(x.c.nome)+(x.prorr?' <span class="badge b-bl" style="font-size:9px">Prorrogado</span>':'')+'</div><div class="tsm tmut">'+esc(x.c.cargo||'—')+' · '+esc(x.c.setor||'—')+' · '+txt+'</div></div>'
       +'<div style="display:flex;gap:6px;flex-wrap:wrap">'+btns+'</div></div>';
   }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhum colaborador em contrato de experiência</div>';
+}
+
+/* ---- Avaliação anual (1 ano) ---- */
+const AV_ANUAL=[
+ ['Comportamento Profissional (Soft Skills)',['Cumpre a jornada de trabalho','Comunica o líder e aos membros de sua equipe as ausências necessárias durante o horário de trabalho;']],
+ ['Comportamento Pessoal (Soft Skills)',['Possui postura ética profissional, seguindo padrões e valores, tanto da sociedade quanto da empresa na qual trabalha;']],
+ ['Qualidade no Trabalho (Hard Skills)',['Realiza os trabalhos sem necessidade de refazê-los em função de erros, evitando deixar pendências;','Executa os trabalhos de acordo com as exigências, determinações e regras preestabelecidas;','Ensina o trabalho sob sua responsabilidade a outros colaboradores quando necessário;','Esclarece dúvidas de outros colaboradores quanto às rotinas sob sua responsabilidade;']],
+ ['Iniciativa (Soft Skills)',['Apresenta sugestões para melhoria das rotinas e dos procedimentos referentes aos serviços de sua área;','Tem a iniciativa de adquirir novos conhecimentos e habilidades no seu campo de atuação;','Oferece ajuda quando detecta acúmulo de serviços no âmbito de sua área;']],
+ ['Responsabilidade (Soft Skills)',['Mantém sigilo profissional de suas atividades e de outras que por força de suas atribuições tenha conhecimento','Compromete-se com as suas tarefas e com as metas estabelecidas pela área','Preserva a integridade dos equipamentos sob sua responsabilidade']]
+];
+function docAvalAnual(c,av){
+  var linhas='', n=0;
+  AV_ANUAL.forEach(function(p){
+    p[1].forEach(function(cr,i){
+      linhas+='<tr>'+(i===0?'<td class="pl" rowspan="'+p[1].length+'">'+esc(p[0])+'</td>':'')+'<td class="cr">'+esc(cr)+'</td><td class="o"></td><td class="p"></td></tr>'; n++;
+    });
+  });
+  return '<section class="pg av"><div class="an-hd"><span>COLABORADOR OPERAÇÃO</span><span class="brand">LAGHETTO</span></div>'
+  +'<h2 class="an">Avaliação de Desempenho Operação</h2>'
+  +'<div class="row"><span>Colaborador: '+esc(c.nome)+'</span><span>Função: '+esc(c.cargo||'')+'</span></div>'
+  +'<div class="row"><span>Avaliador: '+esc(av.nome||'')+'</span><span>Hotel: Laghetto Pedras Altas</span></div>'
+  +'<div class="row"><span>Data: '+_d(av.data)+'</span><span>Admissão: '+_d(c.adm)+'</span></div>'
+  +'<div class="bar">Pontue de 1 a 5 - Sendo 01 Insuficiente e 05 Excelente (para casas decimais, use a vírgula. Ex: 4,5)</div>'
+  +'<table class="c" style="margin-top:3mm"><thead><tr><th style="text-align:left">Pilares</th><th>Critérios</th><th>Observações</th><th>Pontos</th></tr></thead><tbody>'+linhas+'</tbody></table>'
+  +'<div class="tot"><span>TOTAL:</span><span></span></div>'
+  +'<table class="gr"><thead><tr><th>Grau</th><th>Nota</th></tr></thead><tbody><tr><td>Insuficiente</td><td>1,0 a 2,0</td></tr><tr><td>Regular</td><td>2,1 a 4,0</td></tr><tr><td>Ótimo</td><td>4,1 a 5,0</td></tr></tbody></table>'
+  +'<div class="assbox"><div class="ass"><div>Assinatura do Gestor</div><div>Assinatura do Colaborador</div></div></div></section>';
+}
+function _somaAno(iso,n){ var p=iso.split('-'), d=new Date(parseInt(p[0])+n,parseInt(p[1])-1,parseInt(p[2]),12); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function anualUltima(id){ var m=''; gD('historico').forEach(function(h){ if(h.colabId===id&&h.tipo==='contrato'&&String(h.desc||'').indexOf('Avaliação anual realizada')===0&&(h.data||'')>m) m=h.data; }); return m; }
+function anualInfo(c){
+  var hj=hoje(), ult=anualUltima(c.id), ano=parseInt(c.adm.slice(0,4));
+  var a=_somaAno(c.adm,0); var y=parseInt(hj.slice(0,4)); var ann=_somaAno(c.adm,y-ano); if(ann>hj) ann=_somaAno(c.adm,y-1-ano);
+  var anosCasa=parseInt(ann.slice(0,4))-ano;
+  if(anosCasa>=1){
+    var feita=ult&&ult>=addDias(ann,-30);
+    if(!feita) return {c:c,estado:'atrasada',ref:ann,dias:-diasAte(ann),anos:anosCasa,ult:ult};
+    var prox=_somaAno(ann,1); return {c:c,estado:'ok',ref:prox,dias:diasAte(prox),anos:anosCasa+1,ult:ult};
+  }
+  var p1=_somaAno(c.adm,1); return {c:c,estado:'ok',ref:p1,dias:diasAte(p1),anos:1,ult:ult};
+}
+function anualMarcar(id){
+  var c=gD('colabs').find(function(x){ return x.id===id; }); if(!c) return;
+  conf('Registrar que a avaliação anual de '+c.nome+' foi realizada hoje?',function(){
+    addHistItem(id,'contrato','Avaliação anual realizada',hoje());
+    toast('Avaliação anual registrada no histórico.'); renderDash();
+  },'Registrar');
+}
+function renderDashAnuais(colabs){
+  var el=document.getElementById('dash-anuais'); if(!el) return;
+  var L=colabs.filter(function(c){ return c.adm&&c.status!=='desligado'&&c.status!=='experiencia'&&c.contrato!=='experiencia'; }).map(anualInfo)
+    .filter(function(x){ return x.estado==='atrasada'||x.dias<=30; })
+    .sort(function(a,b){ return (a.estado==='atrasada'?0:1)-(b.estado==='atrasada'?0:1)||(a.estado==='atrasada'?b.dias-a.dias:a.dias-b.dias); });
+  var atr=L.filter(function(x){ return x.estado==='atrasada'; }).length;
+  var t=document.getElementById('dash-anuais-n'); if(t) t.textContent=L.length?(atr+' pendente(s) · '+(L.length-atr)+' nos próximos 30 dias'):'';
+  el.innerHTML=L.map(function(x){
+    var at=x.estado==='atrasada', cor=at?(x.dias>90?'var(--red)':'var(--orange)'):'var(--verde)';
+    var txt=at?(x.anos+' ano(s) de casa em '+fmD(x.ref)+' · pendente há '+x.dias+' dia(s)'+(x.ult?' · última avaliação em '+fmD(x.ult):' · sem avaliação registrada')):('Faz '+x.anos+' ano(s) de casa em '+fmD(x.ref)+' · em '+x.dias+' dia(s)');
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 11px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid '+cor+';border-radius:var(--radius);flex-wrap:wrap">'
+      +'<div style="flex:1;min-width:190px"><div style="font-size:13px;font-weight:500">'+esc(x.c.nome)+'</div><div class="tsm tmut">'+esc(x.c.cargo||'—')+' · '+esc(x.c.setor||'—')+'</div><div class="tsm" style="color:'+cor+'">'+txt+'</div></div>'
+      +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="abrirAvalExp(\''+x.c.id+'\',\'anual\')">Avaliação anual (PDF)</button><button class="btn btn-s btn-sm" onclick="anualMarcar(\''+x.c.id+'\')">Marcar como realizada</button></div></div>';
+  }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhuma avaliação anual pendente ou próxima</div>';
 }
 
 /* ===== CALENDÁRIO (aniversários + datas de endomarketing) ===== */
