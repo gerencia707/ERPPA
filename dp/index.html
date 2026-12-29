@@ -352,6 +352,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="ni" data-page="pipeline" onclick="navTo(this)"><span class="ic">◷</span>Vagas</div>
     <div class="ni" data-page="matriz" onclick="navTo(this)"><span class="ic">◫</span>Matriz de Quadro</div>
     <div class="ni" data-page="ferias" onclick="navTo(this)"><span class="ic">🏖</span>Férias</div>
+    <div class="ni" data-page="afastamentos" onclick="navTo(this)"><span class="ic">&#9716;</span>Afastamentos</div>
     <div class="ni" data-page="calendario" onclick="navTo(this)"><span class="ic">&#9638;</span>Calendário</div>
     <div class="ni" data-page="documentos" onclick="navTo(this)"><span class="ic">📄</span>Documentos</div>
     <div class="ni" data-page="epi" onclick="navTo(this)"><span class="ic">🦺</span>Fichas de EPI</div>
@@ -381,6 +382,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     <div class="page active" id="page-dashboard">
       <div id="dash-alertas" class="mb4"></div>
       <div class="sg" id="dash-stats"></div>
+      <div class="card mb4"><div class="card-hdr"><span class="card-title">Retornos de afastamento</span><button class="btn btn-s btn-sm" onclick="navTo(document.querySelector('[data-page=afastamentos]'))">Abrir afastamentos</button></div><div class="card-body" id="dash-retornos" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div class="card"><div class="card-hdr"><span class="card-title">Contratos de experiência (45 e 90 dias)</span><button class="btn btn-s btn-sm" onclick="abrirAvalExp()">📄 Gerar avaliação (PDF)</button></div><div class="card-body" id="dash-contratos" style="display:flex;flex-direction:column;gap:6px"></div></div>
       <div class="card mt4"><div class="card-hdr"><span class="card-title">Avaliações anuais (1 ano de casa)</span><span class="tsm tmut" id="dash-anuais-n"></span><button class="btn btn-s btn-sm" onclick="abrirAvalExp(null,'anual')">Gerar avaliação anual (PDF)</button></div><div class="card-body" id="dash-anuais" style="display:flex;flex-direction:column;gap:6px;max-height:380px;overflow:auto"></div></div>
       <div class="g2 mt4">
@@ -530,6 +532,35 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
     </div>
 
     <!-- DOCUMENTOS -->
+    <div class="page" id="page-afastamentos">
+      <div class="sh">
+        <div class="shl">
+          <div class="sw" style="max-width:220px"><span class="si">&#8981;</span><input type="text" id="af-q" placeholder="Buscar colaborador..." oninput="renderAfastamentos()"></div>
+          <select id="af-setor-f" style="width:150px" onchange="renderAfastamentos()"><option value="">Todos os setores</option></select>
+          <select id="af-mot-f" style="width:190px" onchange="renderAfastamentos()"><option value="">Todos os motivos</option></select>
+          <select id="af-sit-f" style="width:210px" onchange="renderAfastamentos()">
+            <option value="ativos">Em afastamento</option>
+            <option value="retorno">Retorno em até 7 dias ou vencido</option>
+            <option value="encerrados">Encerrados (já retornaram)</option>
+            <option value="todos">Todos</option>
+          </select>
+        </div>
+        <div style="display:flex;gap:8px"><button class="btn btn-p" onclick="abrirAfast()">+ Registrar afastamento</button></div>
+      </div>
+      <div class="sg" id="af-stats" style="grid-template-columns:repeat(4,1fr)"></div>
+      <div id="af-aviso" class="mb4"></div>
+      <div class="card">
+        <div class="card-hdr"><span class="card-title" id="af-cnt">Afastamentos</span></div>
+        <div class="tw">
+          <table>
+            <thead><tr><th>Colaborador</th><th>Motivo</th><th>Início</th><th>Retorno previsto</th><th>Situação</th><th>Observação</th><th>Ações</th></tr></thead>
+            <tbody id="af-tb"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- CALENDÁRIO -->
     <div class="page" id="page-calendario">
       <div class="sh">
         <div class="shl">
@@ -866,6 +897,7 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
         <div class="fgr full"><label>Nome completo *</label><input type="text" id="c-nm" placeholder="Nome do colaborador"></div>
         <div class="fgr"><label>CPF</label><input type="text" id="c-cpf" oninput="mCPF(this)" placeholder="000.000.000-00"></div>
         <div class="fgr"><label>PIS / PASEP</label><input type="text" id="c-pis" placeholder="000.00000.00-0"></div>
+        <div class="fgr"><label>CTPS (número / série)</label><input type="text" id="c-ctps" placeholder="0000000 / 0000"></div>
         <div class="fgr"><label>Telefone / WhatsApp</label><input type="text" id="c-tel" placeholder="51 99999-9999"></div>
         <div class="fgr"><label>E-mail</label><input type="email" id="c-email" placeholder="email@hotel.com"></div>
       </div>
@@ -1095,6 +1127,9 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
         </div>
         <div class="fgr"><label>Dias de aviso prévio</label><input type="number" id="des-dias-aviso" placeholder="30" min="0"></div>
         <div class="fgr"><label>Data homologação / TRCT</label><input type="date" id="des-homolog"></div>
+        <div class="fgr full"><label>Descrição do motivo (OBS)</label>
+          <textarea id="des-obs" style="min-height:84px" placeholder="Descreva o motivo do desligamento: o que aconteceu, quem decidiu, pendências financeiras, comportamento..."></textarea>
+        </div>
       </div>
 
       <div class="div"></div>
@@ -1138,9 +1173,6 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 
       <!-- OBS E VAGA -->
       <div class="fg">
-        <div class="fgr full"><label>Observações do desligamento</label>
-          <textarea id="des-obs" style="min-height:60px" placeholder="Motivo detalhado, comportamento, pendências financeiras..."></textarea>
-        </div>
         <div class="fgr full">
           <label style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer">
             <input type="checkbox" id="des-abrir-vaga" checked>
@@ -1211,12 +1243,14 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 
 <!-- MODAL CARGO -->
 <div class="mo" id="m-cargo">
-  <div class="md" style="max-width:360px">
+  <div class="md" style="max-width:440px">
     <div class="mh"><div class="mt" id="m-cargo-t">Cargo / Função</div><button class="mc" onclick="fMo('m-cargo')">✕</button></div>
     <div class="mb">
       <input type="hidden" id="cargo-id">
       <div class="fgr"><label>Nome do cargo *</label><input type="text" id="cargo-nm" placeholder="Ex: Recepcionista, Camareira..."></div>
-      <div class="fgr"><label>Setor vinculado</label><select id="cargo-setor"><option value="">Nenhum</option></select></div>
+      <input type="hidden" id="cargo-orig">
+      <div class="fgr"><label>Setores vinculados (marque quantos precisar)</label><div id="cargo-setores" style="display:grid;grid-template-columns:1fr 1fr;gap:6px 14px;margin-top:4px"></div>
+        <div class="tsm tmut" style="margin-top:6px">Use para cargos que existem em mais de um setor (menor aprendiz, estágio, assistente, analista...).</div></div>
     </div>
     <div class="mf"><button class="btn btn-s" onclick="fMo('m-cargo')">Cancelar</button><button class="btn btn-p" onclick="salvCargo()">Salvar</button></div>
   </div>
@@ -1310,6 +1344,48 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
       <button class="btn btn-s" onclick="fMo('m-aval-exp')">Cancelar</button>
       <button class="btn btn-p" onclick="axGerar()">Gerar PDF</button>
     </div>
+  </div>
+</div>
+
+<!-- MODAIS: AFASTAMENTO -->
+<div class="mo" id="m-afast">
+  <div class="md" style="max-width:520px">
+    <div class="mh"><div class="mt">Registrar afastamento</div><button class="mc" onclick="fMo('m-afast')">&#10005;</button></div>
+    <div class="mb">
+      <div class="fg">
+        <div class="fgr full"><label>Colaborador *</label><select id="af-colab"></select></div>
+        <div class="fgr full"><label>Motivo *</label><select id="af-mot"></select></div>
+        <div class="fgr"><label>Início do afastamento *</label><input type="date" id="af-ini"></div>
+        <div class="fgr"><label>Retorno previsto</label><input type="date" id="af-fim"></div>
+        <div class="fgr full"><label style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer"><input type="checkbox" id="af-indef" style="width:16px;height:16px;flex:none;margin:0" onchange="document.getElementById('af-fim').disabled=this.checked;if(this.checked)document.getElementById('af-fim').value=''"> Ainda sem data de retorno definida (ex.: auxílio-doença do INSS)</label></div>
+        <div class="fgr full"><label>Observações</label><textarea id="af-obs" style="min-height:64px" placeholder="Detalhes, número do atestado, CID não é necessário..."></textarea></div>
+      </div>
+      <div class="tsm tmut">Enquanto estiver afastado, o colaborador sai das listas de férias, avaliações e experiência, e o Dashboard avisa na data de retorno.</div>
+    </div>
+    <div class="mf"><button class="btn btn-s" onclick="fMo('m-afast')">Cancelar</button><button class="btn btn-p" onclick="afastSalvar()">Registrar</button></div>
+  </div>
+</div>
+<div class="mo" id="m-afast-ret">
+  <div class="md" style="max-width:440px">
+    <div class="mh"><div><div class="mt">Confirmar retorno</div><div class="tsm tmut" id="af-r-nome" style="margin-top:3px"></div></div><button class="mc" onclick="fMo('m-afast-ret')">&#10005;</button></div>
+    <div class="mb">
+      <input type="hidden" id="af-r-id">
+      <div class="fgr"><label>Data do retorno ao trabalho</label><input type="date" id="af-r-data"></div>
+      <div class="tsm tmut">O colaborador volta para as listas de férias, avaliações e experiência.</div>
+    </div>
+    <div class="mf"><button class="btn btn-s" onclick="fMo('m-afast-ret')">Cancelar</button><button class="btn btn-p" onclick="afastRetornar()">Confirmar retorno</button></div>
+  </div>
+</div>
+<div class="mo" id="m-afast-pror">
+  <div class="md" style="max-width:440px">
+    <div class="mh"><div><div class="mt">Não retornou: prorrogar afastamento</div><div class="tsm tmut" id="af-p-nome" style="margin-top:3px"></div></div><button class="mc" onclick="fMo('m-afast-pror')">&#10005;</button></div>
+    <div class="mb">
+      <input type="hidden" id="af-p-id">
+      <div class="fgr"><label>Novo retorno previsto</label><input type="date" id="af-p-data"></div>
+      <label style="display:flex;align-items:center;gap:8px;font-weight:normal;cursor:pointer;margin-top:8px"><input type="checkbox" id="af-p-indef" style="width:16px;height:16px;flex:none;margin:0" onchange="document.getElementById('af-p-data').disabled=this.checked"> Sem data definida por enquanto</label>
+      <div class="fgr" style="margin-top:8px"><label>Motivo da prorrogação</label><input type="text" id="af-p-obs" placeholder="Ex.: novo atestado, perícia do INSS..."></div>
+    </div>
+    <div class="mf"><button class="btn btn-s" onclick="fMo('m-afast-pror')">Cancelar</button><button class="btn btn-p" onclick="afastProrrogar()">Prorrogar</button></div>
   </div>
 </div>
 
@@ -1801,8 +1877,10 @@ function getColabSetor(colabId){
 // Converter linha do Supabase para formato local
 // O sexo é guardado no início do campo de observações ("[sexo:feminino] ..."), para não
 // precisar de coluna nova no banco. Ao carregar, sai de lá; ao salvar, volta para lá.
-function _sexoObs(o){ var m=String(o||'').match(/^\[sexo:(feminino|masculino|outros)\]\s?/); return m?{sexo:m[1],obs:String(o).slice(m[0].length)}:{sexo:'',obs:o||''}; }
-function _obsComSexo(r){ var o=r.obs||''; if(r.sexo) return '[sexo:'+r.sexo+'] '+o; return o||null; }
+function _sexoObs(o){ var s=String(o||''), sexo='', ctps='', m;
+  while((m=s.match(/^\[(sexo|ctps):([^\]]*)\]\s?/))){ if(m[1]==='sexo'){ if(/^(feminino|masculino|outros)$/.test(m[2])) sexo=m[2]; } else ctps=m[2]; s=s.slice(m[0].length); }
+  return {sexo:sexo,ctps:ctps,obs:s}; }
+function _obsComSexo(r){ var pre=''; if(r.sexo) pre+='[sexo:'+r.sexo+'] '; if(r.ctps) pre+='[ctps:'+String(r.ctps).replace(/[\]\r\n]/g,' ')+'] '; return (pre+(r.obs||''))||null; }
 function fromSupaColab(r){
   return {
     id:r.id, nome:r.nome, cpf:r.cpf||'', pis:r.pis||'',
@@ -1814,7 +1892,7 @@ function fromSupaColab(r){
     banco:r.banco||'', conta:r.conta||'',
     filhos:r.filhos?'sim':'nao', nfilhos:r.n_filhos||0,
     idadesFilhos:r.idades_filhos||[],
-    aso:r.aso||'', docs:r.docs_pendentes||'', obs:_sexoObs(r.obs).obs, sexo:_sexoObs(r.obs).sexo
+    aso:r.aso||'', docs:r.docs_pendentes||'', obs:_sexoObs(r.obs).obs, sexo:_sexoObs(r.obs).sexo, ctps:_sexoObs(r.obs).ctps
   };
 }
 function fromSupaCand(r){
@@ -2038,7 +2116,7 @@ function atualizarHora(){
 setInterval(atualizarHora,15000);atualizarHora();
 
 /* ===== NAVEGAÇÃO ===== */
-const PT={dashboard:'Dashboard',colaboradores:'Colaboradores',pipeline:'Vagas',matriz:'Matriz de Quadro',ferias:'Controle de Férias',calendario:'Calendário',documentos:'Documentos',epi:'Fichas de EPI',desligados:'Histórico de Desligados',organograma:'Organograma',configuracoes:'Configurações'};
+const PT={dashboard:'Dashboard',colaboradores:'Colaboradores',pipeline:'Vagas',matriz:'Matriz de Quadro',ferias:'Controle de Férias',afastamentos:'Afastamentos',calendario:'Calendário',documentos:'Documentos',epi:'Fichas de EPI',desligados:'Histórico de Desligados',organograma:'Organograma',configuracoes:'Configurações'};
 function navTo(el){
   document.querySelectorAll('.ni').forEach(n=>n.classList.remove('active'));
   el.classList.add('active');
@@ -2051,6 +2129,7 @@ function navTo(el){
   else if(pg==='pipeline')renderPipeline();
   else if(pg==='matriz')renderMatriz();
   else if(pg==='ferias')renderFerias();
+  else if(pg==='afastamentos'){ afastSync(); renderAfastamentos(); }
   else if(pg==='calendario')renderCalendario();
   else if(pg==='documentos')renderDocumentos();
   else if(pg==='epi')renderEPI();
@@ -2061,19 +2140,20 @@ function navTo(el){
 
 /* ===== DASHBOARD ===== */
 function renderDash(){
+  afastSync();
   const colabs=gD('colabs').filter(c=>c.status!=='desligado');
   const cands=gD('candidatos');
   const hj=hoje();
 
   // Alertas
   const alertas=[];
-  colabs.filter(c=>c.contrato==='experiencia'&&c.adm).forEach(c=>{
+  colabs.filter(c=>c.contrato==='experiencia'&&c.adm&&c.status!=='afastado').forEach(c=>{
     const d45=addDias(c.adm,45);const d90=addDias(c.adm,90);
     const da45=diasAte(d45);const da90=diasAte(d90);
     if(da45>=0&&da45<=10) alertas.push({tipo:'or',ic:'⏰',at:`Contrato 45 dias — ${esc(c.nome)}`,as:`Vence ${da45===0?'HOJE':da45+' dias'} (${fmD(d45)})`});
     else if(da90>=0&&da90<=14) alertas.push({tipo:'re',ic:'⚠',at:`Contrato 90 dias — ${esc(c.nome)}`,as:`Vence ${da90===0?'HOJE':da90+' dias'} (${fmD(d90)}) — definir efetivação!`});
   });
-  const expVencida=colabs.filter(c=>c.contrato==='experiencia'&&c.adm&&diasAte(addDias(c.adm,90))<0);
+  const expVencida=colabs.filter(c=>c.contrato==='experiencia'&&c.adm&&c.status!=='afastado'&&diasAte(addDias(c.adm,90))<0);
   if(expVencida.length) alertas.push({tipo:'or',ic:'⚠',at:`${expVencida.length} colaborador(es) ainda cadastrado(s) como experiência após os 90 dias`,as:`${nomesResumo(expVencida)} — atualizar o tipo de contrato no cadastro`});
   colabs.filter(c=>c.aniv&&c.aniv.slice(5)===hj.slice(5)).forEach(c=>{
     alertas.push({tipo:'gr',ic:'🎂',at:`Aniversário hoje — ${esc(c.nome)}`,as:`${esc(c.cargo||'—')} · ${esc(c.setor||'—')}`});
@@ -2084,6 +2164,10 @@ function renderDash(){
     const v90=fd.filter(function(d){ return d.ap.sit==='vencendo'; });
     if(venc.length) alertas.push({tipo:'re',ic:'⚠',at:venc.length+' colaborador(es) com férias vencidas',as:nomesResumo(venc)+' — programar na aba Férias'});
     if(v90.length) alertas.push({tipo:'or',ic:'⚠',at:v90.length+' colaborador(es) com férias vencendo em 90 dias',as:nomesResumo(v90)});
+  })();
+  (function(){
+    var atr=afastLista().filter(function(a){ return a.st==='ativo'&&a.fim&&a.fim<=hoje(); });
+    if(atr.length) alertas.push({tipo:'re',ic:'&#9208;',at:atr.length+' afastamento(s) com retorno previsto para hoje ou já vencido',as:atr.map(function(a){ var c=gD('colabs').find(function(x){ return x.id===a.colabId; }); return c?esc(c.nome):''; }).filter(Boolean).join(', ')+' — confirmar se retornou, no card Retornos de afastamento'});
   })();
   (function(){
     const ep=epiPendencias();
@@ -2120,6 +2204,7 @@ function renderDash(){
   `;
 
   // Contratos de experiência (45 e 90 dias) com ações
+  renderDashRetornos();
   renderDashExperiencia(colabs);
   renderDashAnuais(colabs);
 
@@ -2421,7 +2506,7 @@ function togTodosAcord(abrir){
 function abrirColab(id=null){
   const setores=gSetores();
   document.getElementById('c-setor').innerHTML='<option value="">Selecione...</option>'+setores.map(s=>`<option value="${s}">${s}</option>`).join('');
-  ['c-id','c-nm','c-cpf','c-tel','c-cargo','c-adm','c-aniv','c-aso','c-email','c-docs','c-obs','c-pis','c-conta'].forEach(f=>document.getElementById(f).value='');
+  ['c-id','c-nm','c-cpf','c-tel','c-cargo','c-adm','c-aniv','c-aso','c-email','c-docs','c-obs','c-pis','c-ctps','c-conta'].forEach(f=>document.getElementById(f).value='');
   document.getElementById('c-contrato').value='clt';document.getElementById('c-status').value='ativo';document.getElementById('c-lider').value='nao';
   document.getElementById('c-ecivil').value='';document.getElementById('c-esc').value='';document.getElementById('c-banco').value='';document.getElementById('c-sexo').value='';
   document.getElementById('c-filhos').value='nao';document.getElementById('c-nfilhos-grp').style.display='none';document.getElementById('c-filhos-idades').style.display='none';
@@ -2448,6 +2533,7 @@ function abrirColab(id=null){
       document.getElementById('c-docs').value=c.docs||'';
       document.getElementById('c-obs').value=c.obs||'';
       document.getElementById('c-pis').value=c.pis||'';
+      document.getElementById('c-ctps').value=c.ctps||'';
       document.getElementById('c-ecivil').value=c.ecivil||'';
       document.getElementById('c-esc').value=c.esc||'';
       document.getElementById('c-sexo').value=c.sexo||'';
@@ -2493,8 +2579,8 @@ function salvColab(){
   const nFilhos=temFilhos?parseInt(document.getElementById('c-nfilhos').value)||0:0;
   const idades=[];
   for(let i=0;i<nFilhos;i++){const el=document.getElementById('c-idade-'+i);if(el)idades.push(parseInt(el.value)||0);}
-  const obj={id:id||uid(),nome:nm,cpf:document.getElementById('c-cpf').value,tel:document.getElementById('c-tel').value,cargo:document.getElementById('c-cargo').value,setor:document.getElementById('c-setor').value,lider:document.getElementById('c-lider').value,adm:document.getElementById('c-adm').value,aniv:document.getElementById('c-aniv').value,aso:document.getElementById('c-aso').value,contrato:document.getElementById('c-contrato').value,status:document.getElementById('c-status').value,email:document.getElementById('c-email').value,docs:document.getElementById('c-docs').value,obs:document.getElementById('c-obs').value,pis:document.getElementById('c-pis').value,sexo:document.getElementById('c-sexo').value,ecivil:document.getElementById('c-ecivil').value,esc:document.getElementById('c-esc').value,banco:document.getElementById('c-banco').value,conta:document.getElementById('c-conta').value,filhos:temFilhos?'sim':'nao',nfilhos:nFilhos,idadesFilhos:idades};
-  if(id){const i=C.findIndex(x=>x.id===id);if(i>-1)C[i]=obj;}else C.push(obj);
+  const obj={id:id||uid(),nome:nm,cpf:document.getElementById('c-cpf').value,tel:document.getElementById('c-tel').value,cargo:document.getElementById('c-cargo').value,setor:document.getElementById('c-setor').value,lider:document.getElementById('c-lider').value,adm:document.getElementById('c-adm').value,aniv:document.getElementById('c-aniv').value,aso:document.getElementById('c-aso').value,contrato:document.getElementById('c-contrato').value,status:document.getElementById('c-status').value,email:document.getElementById('c-email').value,docs:document.getElementById('c-docs').value,obs:document.getElementById('c-obs').value,pis:document.getElementById('c-pis').value,ctps:document.getElementById('c-ctps').value.trim(),sexo:document.getElementById('c-sexo').value,ecivil:document.getElementById('c-ecivil').value,esc:document.getElementById('c-esc').value,banco:document.getElementById('c-banco').value,conta:document.getElementById('c-conta').value,filhos:temFilhos?'sim':'nao',nfilhos:nFilhos,idadesFilhos:idades};
+  if(id){const i=C.findIndex(x=>x.id===id);if(i>-1){afastFechaManual(C[i],obj);C[i]=obj;}}else C.push(obj);
   sD('colabs',C,obj.id);fMo('m-colab');renderColabs();atualizarStatusFeriasAutomatico();renderDash();toast('Colaborador salvo!');
   if(!id&&obj.status!=='desligado'&&(docAplica('uniforme',obj)||docAplica('cracha',obj)||docAplica('epi',obj))){ setTimeout(function(){ conf('Gerar agora os documentos de '+obj.nome+' (termo de uniforme, crachá e ficha de EPI conforme o setor)?',function(){ abrirDocsGer([obj.id]); },'Gerar documentos'); },400); }
 }
@@ -2799,6 +2885,7 @@ const DOCS_LIST=[
 // os dados carregam — antes, isso só acontecia se alguém abrisse a aba de
 // Férias, e mesmo assim só pra quem já tinha data de admissão preenchida.
 function atualizarStatusFeriasAutomatico(){
+  afastSync();
   const hj = hoje();
   const colabs = gD('colabs').filter(function(c){ return c.status !== 'desligado'; });
   const todasFerias = gD('ferias');
@@ -2902,10 +2989,11 @@ function ferApurar(c, todasFerias, hj){
           venceEm: maisAntigo?_ferDif(hj,maisAntigo.limite):null};
 }
 
+function _nrmBusca(t){ return String(t||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase().trim(); }
 function ferDadosTodos(){
   const hj=hoje();
   const ferias=gD('ferias');
-  return gD('colabs').filter(function(c){ return c.status!=='desligado'&&c.adm; }).map(function(c){
+  return gD('colabs').filter(function(c){ return c.status!=='desligado'&&c.status!=='afastado'&&c.adm; }).map(function(c){
     return Object.assign({}, c, {ap:ferApurar(c,ferias,hj)});
   });
 }
@@ -2916,7 +3004,7 @@ function renderFerias(){
   if(setEl.options.length<=1){
     gSetores().forEach(function(s){ const o=document.createElement('option'); o.value=s; o.textContent=s; setEl.appendChild(o); });
   }
-  const q=(document.getElementById('fer-q').value||'').toLowerCase();
+  const q=_nrmBusca(document.getElementById('fer-q').value);
   const sf=setEl.value;
   const filtro=document.getElementById('fer-filtro').value;
   const hj=hoje();
@@ -2950,10 +3038,12 @@ function renderFerias(){
     aviso+='<div class="alert alert-re"><span class="alert-ic">⚠</span><div><div class="at">'+inval+' lançamento(s) de férias com datas inconsistentes (fim antes do início)</div>'+
       '<div class="as">Eles não entram na conta. Abra o Histórico do colaborador para corrigir ou excluir.</div></div></div>';
   }
+  const nAfF=gD('colabs').filter(function(c){ return c.status==='afastado'; }).length;
+  if(nAfF) aviso+='<div class="alert alert-gr"><span class="alert-ic">&#9208;</span><div><div class="at">'+nAfF+' colaborador(es) afastado(s) fora do controle de férias</div><div class="as">Voltam para esta lista quando o retorno for confirmado em Afastamentos.</div></div></div>';
   document.getElementById('fer-aviso').innerHTML=aviso;
 
   let lista=dados;
-  if(q) lista=lista.filter(function(d){ return d.nome.toLowerCase().includes(q); });
+  if(q) lista=lista.filter(function(d){ return _nrmBusca(d.nome+' '+(d.cargo||'')).includes(q); });
   if(sf) lista=lista.filter(function(d){ return d.setor===sf; });
   if(filtro==='pendentes') lista=lista.filter(function(d){ return d.ap.falta>0; });
   else if(filtro==='vencidas') lista=lista.filter(function(d){ return d.ap.sit==='vencida'; });
@@ -3294,7 +3384,7 @@ function renderHistLista(colabId){
     <div class="hist-dot" style="background:${HIST_COR[h.tipo]||'#7a9a77'}1a;color:${HIST_COR[h.tipo]||'#7a9a77'}">${HIST_IC[h.tipo]||'📝'}</div>
     <div class="hist-body">
       <div class="hist-tipo">${HIST_LBL[h.tipo]||h.tipo}</div>
-      ${h.desc?`<div class="hist-desc">${h.desc}</div>`:''}
+      ${h.desc?`<div class="hist-desc">${histDescFmt(h)}</div>`:''}
       <div class="hist-data">${fmD(h.data)}</div>
     </div>
     <button onclick="delHistItem('${h.id}')" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:14px;padding:2px" title="Remover">✕</button>
@@ -3763,7 +3853,7 @@ function imprimirRelEPI(){
 /* ===== FILTRO CARGO POR SETOR ===== */
 function filtrarCargosColab(){
   var setor = document.getElementById('c-setor').value;
-  var cargos = gD('cargos').filter(function(c){ return !setor || c.setor === setor; });
+  var _vistos={}; var cargos = gD('cargos').filter(function(c){ if(setor&&c.setor!==setor) return false; var k=(c.nome||'').toLowerCase(); if(_vistos[k]) return false; _vistos[k]=1; return true; });
   var sel = document.getElementById('c-cargo');
   var atual = sel.value;
   sel.innerHTML = '<option value="">Selecione...</option>' +
@@ -3772,7 +3862,7 @@ function filtrarCargosColab(){
 }
 function filtrarCargosCand(){
   var setor = document.getElementById('ca-setor').value;
-  var cargos = gD('cargos').filter(function(c){ return !setor || c.setor === setor; });
+  var _vistos={}; var cargos = gD('cargos').filter(function(c){ if(setor&&c.setor!==setor) return false; var k=(c.nome||'').toLowerCase(); if(_vistos[k]) return false; _vistos[k]=1; return true; });
   var sel = document.getElementById('ca-cargo');
   var atual = sel.value;
   sel.innerHTML = '<option value="">Selecione...</option>' +
@@ -4412,7 +4502,7 @@ function verDesligado(id){
         }).join('') : '<div class="tsm tmut">—</div>') +
       '</div>' +
     '</div>' +
-    (d.obs ? '<div class="div"></div><div class="ir"><span class="il">Observações</span><span class="iv">' + d.obs + '</span></div>' : '');
+    (d.obs ? '<div class="div"></div><div class="ir"><span class="il">Descrição do motivo</span><span class="iv" style="white-space:pre-wrap">' + esc(d.obs) + '</span></div>' : '');
 
   aMo('m-ver-des');
 }
@@ -4827,37 +4917,53 @@ function expColabsCSV(){
   toast('CSV exportado!');
 }
 
+function _cargoGrupos(){
+  var g={}, ordem=[];
+  gD('cargos').forEach(function(c){ var k=(c.nome||'').trim().toLowerCase(); if(!k) return;
+    if(!g[k]){ g[k]={nome:c.nome,ids:[],setores:[]}; ordem.push(k); }
+    g[k].ids.push(c.id); if(c.setor&&g[k].setores.indexOf(c.setor)<0) g[k].setores.push(c.setor); });
+  return ordem.map(function(k){ return g[k]; }).sort(function(x,y){ return x.nome.localeCompare(y.nome); });
+}
 function renderCfgCargos(){
-  const cargos=gCargos();
-  const cargoHtml=cargos.map(function(c){
-    const setorTag=c.setor?(' <span style="font-size:11px;color:var(--text3)"> &middot; '+c.setor+'</span>'):'';
-    const btnDel='<button onclick="delCargo(this)" data-id="'+c.id+'" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;line-height:1;padding:0 0 0 2px" title="Remover">&#215;</button>';
-    return '<div style="display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:13px"><span>'+c.nome+setorTag+'</span>'+btnDel+'</div>';
+  const cargoHtml=_cargoGrupos().map(function(c){
+    const setorTag=c.setores.length?(' <span style="font-size:11px;color:var(--text3)"> &middot; '+c.setores.map(esc).join(', ')+'</span>'):'';
+    const btnDel='<button onclick="delCargo(this)" data-ids="'+c.ids.join(',')+'" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;line-height:1;padding:0 0 0 2px" title="Remover">&#215;</button>';
+    return '<div style="display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:13px"><span style="cursor:pointer" title="Editar cargo e setores" onclick="abrirNovoCargo(\''+c.ids[0]+'\')">'+esc(c.nome)+setorTag+'</span>'+btnDel+'</div>';
   }).join('');
   document.getElementById('cfg-cargos-lista').innerHTML=cargoHtml||'<span class="tsm tmut">Nenhum cargo cadastrado</span>';
 }
 function abrirNovoCargo(id=null){
   const setores=gSetores();
-  document.getElementById('cargo-setor').innerHTML='<option value="">Nenhum</option>'+setores.map(s=>`<option value="${s}">${s}</option>`).join('');
-  document.getElementById('cargo-id').value='';
-  document.getElementById('cargo-nm').value='';
-  document.getElementById('cargo-setor').value='';
-  document.getElementById('m-cargo-t').textContent='Novo Cargo / Função';
-  if(id){const c=gCargos().find(x=>x.id===id);if(c){document.getElementById('cargo-id').value=c.id;document.getElementById('cargo-nm').value=c.nome;document.getElementById('cargo-setor').value=c.setor||'';}}
+  let sel=[], nome='';
+  if(id){ const c=gD('cargos').find(x=>x.id===id); if(c){ nome=c.nome; const k=(c.nome||'').trim().toLowerCase(); sel=gD('cargos').filter(x=>(x.nome||'').trim().toLowerCase()===k).map(x=>x.setor||'').filter(Boolean); document.getElementById('cargo-orig').value=k; } }
+  else document.getElementById('cargo-orig').value='';
+  document.getElementById('cargo-id').value=id||'';
+  document.getElementById('cargo-nm').value=nome;
+  document.getElementById('cargo-setores').innerHTML=setores.map(function(s){ return '<label style="display:flex;align-items:center;gap:8px;font-size:13px;font-weight:normal;cursor:pointer"><input type="checkbox" class="cargo-set-cb" value="'+esc(s)+'" style="width:16px;height:16px;flex:none;margin:0"'+(sel.indexOf(s)>-1?' checked':'')+'> '+esc(s)+'</label>'; }).join('');
+  document.getElementById('m-cargo-t').textContent=id?'Editar Cargo / Função':'Novo Cargo / Função';
   aMo('m-cargo');
 }
 function salvCargo(){
   const nm=document.getElementById('cargo-nm').value.trim();
   if(!nm){toast('Nome obrigatório',true);return;}
-  const C=gD('cargos');const id=document.getElementById('cargo-id').value;
-  const obj={id:id||uid(),nome:nm,setor:document.getElementById('cargo-setor').value};
-  if(id){const i=C.findIndex(x=>x.id===id);if(i>-1)C[i]=obj;}else C.push(obj);
-  sD('cargos',C,obj.id);fMo('m-cargo');renderCfgCargos();toast('Cargo salvo!');
+  const orig=document.getElementById('cargo-orig').value;
+  let sel=[...document.querySelectorAll('.cargo-set-cb:checked')].map(x=>x.value);
+  if(!sel.length) sel=[''];
+  const manter={}, out=[];
+  gD('cargos').forEach(function(c){
+    const k=(c.nome||'').trim().toLowerCase();
+    if(orig&&k===orig){ const st=c.setor||''; if(sel.indexOf(st)>-1&&!manter[st]){ manter[st]=1; c.nome=nm; out.push(c); } }
+    else out.push(c);
+  });
+  sel.forEach(function(st){ if(manter[st]) return;
+    if(out.some(c=>(c.nome||'').trim().toLowerCase()===nm.toLowerCase()&&(c.setor||'')===st)) return;
+    out.push({id:uid(),nome:nm,setor:st}); });
+  sD('cargos',out); fMo('m-cargo'); renderCfgCargos(); toast('Cargo salvo em '+(sel.filter(Boolean).length||0)+' setor(es).');
 }
 function delCargo(btn){
-  var id = btn.dataset.id;
-  conf('Remover este cargo?',function(){
-    sD('cargos',gD('cargos').filter(function(c){return c.id!==id;}));
+  var ids = String(btn.dataset.ids||'').split(',');
+  conf('Remover este cargo'+(ids.length>1?' de todos os '+ids.length+' setores':'')+'?',function(){
+    sD('cargos',gD('cargos').filter(function(c){return ids.indexOf(c.id)<0;}));
     renderCfgCargos();
     toast('Removido');
   });
@@ -4968,7 +5074,7 @@ function docCracha(c){
   return '<section class="pg crach"><div class="logo"><img src="'+DOC_LOGO+'" alt="Laghetto Hotéis"></div>'
   +'<h1>TERMO DE RESPONSABILIDADE DE USO E DE CUIDADO COM O CRACHÁ</h1>'
   +'<table><tr><td>Empregadora: <b>LAGHETTO HOTÉIS LTDA. FILIAL 1</b></td></tr><tr><td>CNPJ: 19.114.125/0002-51</td></tr></table>'
-  +'<table><tr><td>Empregado(a): '+esc(c.nome)+'</td></tr><tr><td>Função: '+esc(c.cargo||'')+'</td></tr><tr><td>CTPS: &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/</td></tr></table>'
+  +'<table><tr><td>Empregado(a): '+esc(c.nome)+'</td></tr><tr><td>Função: '+esc(c.cargo||'')+'</td></tr><tr><td>CTPS: '+(c.ctps?esc(c.ctps):'&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/')+'</td></tr></table>'
   +'<p>Por meio deste Termo, declaro me responsabilizar pelo uso e pela conservação do crachá, composto por uma placa de identificação, que me foi entregue no dia &nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;/&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;, pelo prazo em que me encontrar como empregado(a) desta empresa.</p>'
   +'<p style="margin-bottom:3pt">Tenho ciência de que:</p>'
   +'<ul><li><b class="n">(i)</b>O crachá é de propriedade da empregadora;</li>'
@@ -5081,7 +5187,7 @@ function epiCarregarListaPadrao(){
 /* ---- Pendências de ficha de EPI (alertas) ---- */
 function epiPendencias(){
   var hj=hoje(), em30=addDias(hj,30);
-  var colabs=gD('colabs').filter(function(c){ return c.status!=='desligado'&&docAplica('epi',c); });
+  var colabs=gD('colabs').filter(function(c){ return c.status!=='desligado'&&c.status!=='afastado'&&docAplica('epi',c); });
   var ent=gEPIEntregas(); var r={vencida:[],vencendo:[],semFicha:[]};
   colabs.forEach(function(c){
     var mine=ent.filter(function(e){ return e.colabId===c.id; });
@@ -5264,7 +5370,7 @@ function expEfetivar(id){
 }
 function renderDashExperiencia(colabs){
   var el=document.getElementById('dash-contratos'); if(!el) return;
-  var L=colabs.filter(function(c){ return c.contrato==='experiencia'&&c.adm; }).map(function(c){
+  var L=colabs.filter(function(c){ return c.contrato==='experiencia'&&c.adm&&c.status!=='afastado'; }).map(function(c){
     var dia=-diasAte(c.adm), d45=addDias(c.adm,45), d90=addDias(c.adm,90), prorr=expProrrogado(c.id);
     var fase=dia<=45?45:90, venc=fase===45?d45:d90, dv=diasAte(venc), vencida=dia>90;
     return {c:c,dia:dia,fase:fase,venc:venc,dv:dv,vencida:vencida,prorr:prorr};
@@ -5330,7 +5436,7 @@ function anualMarcar(id){
 }
 function renderDashAnuais(colabs){
   var el=document.getElementById('dash-anuais'); if(!el) return;
-  var L=colabs.filter(function(c){ return c.adm&&c.status!=='desligado'&&c.status!=='experiencia'&&c.contrato!=='experiencia'; }).map(anualInfo)
+  var L=colabs.filter(function(c){ return c.adm&&c.status!=='desligado'&&c.status!=='afastado'&&c.status!=='experiencia'&&c.contrato!=='experiencia'; }).map(anualInfo)
     .filter(function(x){ return x.estado==='atrasada'||x.dias<=30; })
     .sort(function(a,b){ return (a.estado==='atrasada'?0:1)-(b.estado==='atrasada'?0:1)||(a.estado==='atrasada'?b.dias-a.dias:a.dias-b.dias); });
   var atr=L.filter(function(x){ return x.estado==='atrasada'; }).length;
@@ -5342,6 +5448,174 @@ function renderDashAnuais(colabs){
       +'<div style="flex:1;min-width:190px"><div style="font-size:13px;font-weight:500">'+esc(x.c.nome)+'</div><div class="tsm tmut">'+esc(x.c.cargo||'—')+' · '+esc(x.c.setor||'—')+'</div><div class="tsm" style="color:'+cor+'">'+txt+'</div></div>'
       +'<div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn btn-p btn-sm" onclick="abrirAvalExp(\''+x.c.id+'\',\'anual\')">Avaliação anual (PDF)</button><button class="btn btn-s btn-sm" onclick="anualMarcar(\''+x.c.id+'\')">Marcar como realizada</button></div></div>';
   }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhuma avaliação anual pendente ou próxima</div>';
+}
+
+/* ===== AFASTAMENTOS ===== */
+// Cada afastamento é um item do histórico do colaborador (tipo "afastamento"), com os dados no início da descrição:
+// [afast:motivo|início|retorno previsto|situação|data do retorno|status anterior] observações
+const AFAST_MOT={atestado:'Atestado médico',inss:'Auxílio-doença (INSS)',acidente:'Acidente de trabalho',maternidade:'Licença-maternidade',paternidade:'Licença-paternidade',casamento:'Licença casamento',luto:'Licença luto (falecimento)',militar:'Serviço militar',sem_remun:'Licença não remunerada',suspensao:'Suspensão disciplinar',doacao:'Doação de sangue',outros:'Outros'};
+function afastParse(h){
+  var m=String(h.desc||'').match(/^\[afast:([^\]]*)\]\s?([\s\S]*)$/); if(!m) return null;
+  var p=m[1].split('|');
+  return {id:h.id,colabId:h.colabId,motivo:p[0]||'outros',ini:p[1]||h.data||'',fim:p[2]||'',st:p[3]||'ativo',ret:p[4]||'',prev:p[5]||'ativo',obs:m[2]||''};
+}
+function afastDesc(a){ return '[afast:'+[a.motivo,a.ini,a.fim,a.st,a.ret,a.prev].join('|')+'] '+(a.obs||''); }
+function afastLista(){ return gD('historico').filter(function(h){ return h.tipo==='afastamento'; }).map(afastParse).filter(Boolean); }
+function afastGravar(a){
+  var H=gD('historico'), i=H.findIndex(function(x){ return x.id===a.id; });
+  var rec={id:a.id,colabId:a.colabId,tipo:'afastamento',desc:afastDesc(a),data:a.ini||hoje()};
+  if(i>-1) H[i]=Object.assign({},H[i],rec); else H.push(rec);
+  sD('historico',H,a.id);
+}
+function histDescFmt(h){
+  var a=h.tipo==='afastamento'?afastParse(h):null; if(!a) return h.desc;
+  var t=esc(AFAST_MOT[a.motivo]||a.motivo)+' · de '+fmD(a.ini)+(a.fim?' a '+fmD(a.fim):' (sem data de retorno)');
+  if(a.st==='retornou') t+=' · retornou em '+fmD(a.ret);
+  return t+(a.obs?'<br>'+esc(a.obs):'');
+}
+// Quem tem afastamento ativo que já começou fica com status "afastado".
+function afastSync(){
+  var hj=hoje(), C=gD('colabs'), ids=[];
+  afastLista().filter(function(a){ return a.st==='ativo'&&a.ini&&a.ini<=hj; }).forEach(function(a){
+    var c=C.find(function(x){ return x.id===a.colabId; });
+    if(c&&c.status!=='afastado'&&c.status!=='desligado'){ c.status='afastado'; ids.push(c.id); }
+  });
+  ids.forEach(function(id){ sD('colabs',C,id); });
+}
+// Se alguém tirar o status "Afastado" na ficha do colaborador, o afastamento ativo é encerrado.
+function afastFechaManual(antes,novo){
+  if(!antes||antes.status!=='afastado'||novo.status==='afastado') return;
+  afastLista().filter(function(a){ return a.colabId===antes.id&&a.st==='ativo'; }).forEach(function(a){ a.st='retornou'; a.ret=hoje(); afastGravar(a); });
+}
+function afastSit(a){
+  var hj=hoje();
+  if(a.st==='retornou') return {k:'retornou',b:'b-gr',t:'Retornou'};
+  if(a.ini>hj) return {k:'agendado',b:'b-bl',t:'Agendado'};
+  if(!a.fim) return {k:'indef',b:'b-gy',t:'Sem previsão'};
+  var d=diasAte(a.fim);
+  if(d<0) return {k:'atrasado',b:'b-re',t:'Retorno atrasado ('+Math.abs(d)+'d)'};
+  if(d===0) return {k:'hoje',b:'b-or',t:'Retorna hoje'};
+  if(d<=7) return {k:'breve',b:'b-or',t:'Retorna em '+d+'d'};
+  return {k:'afastado',b:'b-bl',t:'Em afastamento'};
+}
+function abrirAfast(colabId){
+  var C=gD('colabs').filter(function(c){ return c.status!=='desligado'; }).sort(function(a,b){ return a.nome.localeCompare(b.nome); });
+  document.getElementById('af-colab').innerHTML=C.map(function(c){ return '<option value="'+c.id+'">'+esc(c.nome)+' · '+esc(c.cargo||'—')+' · '+esc(c.setor||'—')+'</option>'; }).join('');
+  if(colabId) document.getElementById('af-colab').value=colabId;
+  document.getElementById('af-mot').innerHTML=Object.keys(AFAST_MOT).map(function(k){ return '<option value="'+k+'">'+AFAST_MOT[k]+'</option>'; }).join('');
+  document.getElementById('af-ini').value=hoje(); document.getElementById('af-fim').value=''; document.getElementById('af-fim').disabled=false;
+  document.getElementById('af-indef').checked=false; document.getElementById('af-obs').value='';
+  aMo('m-afast');
+}
+function afastSalvar(){
+  var id=document.getElementById('af-colab').value, mot=document.getElementById('af-mot').value;
+  var ini=document.getElementById('af-ini').value, fim=document.getElementById('af-indef').checked?'':document.getElementById('af-fim').value;
+  if(!id||!ini){ toast('Informe o colaborador e a data de início',true); return; }
+  if(fim&&fim<ini){ toast('O retorno não pode ser antes do início',true); return; }
+  if(afastLista().some(function(a){ return a.colabId===id&&a.st==='ativo'; })){ toast('Este colaborador já tem um afastamento em andamento. Confirme o retorno ou prorrogue.',true); return; }
+  var C=gD('colabs'), c=C.find(function(x){ return x.id===id; }); if(!c) return;
+  var a={id:uid(),colabId:id,motivo:mot,ini:ini,fim:fim,st:'ativo',ret:'',prev:(c.status==='afastado'||c.status==='ferias'||c.status==='desligado')?'ativo':(c.status||'ativo'),obs:document.getElementById('af-obs').value.trim()};
+  afastGravar(a); afastSync(); fMo('m-afast');
+  toast('Afastamento registrado.'); renderAfastamentos(); renderDash(); if(typeof renderColabs==='function') renderColabs();
+}
+function afastRetorno(id){
+  var a=afastLista().find(function(x){ return x.id===id; }); if(!a) return;
+  var c=gD('colabs').find(function(x){ return x.id===a.colabId; });
+  document.getElementById('af-r-id').value=id; document.getElementById('af-r-nome').textContent=(c?c.nome:'')+' · '+(AFAST_MOT[a.motivo]||'')+' · afastado desde '+fmD(a.ini);
+  document.getElementById('af-r-data').value=hoje(); aMo('m-afast-ret');
+}
+function afastRetornar(){
+  var id=document.getElementById('af-r-id').value, data=document.getElementById('af-r-data').value;
+  var a=afastLista().find(function(x){ return x.id===id; }); if(!a||!data){ toast('Informe a data do retorno',true); return; }
+  a.st='retornou'; a.ret=data; afastGravar(a);
+  var C=gD('colabs'), c=C.find(function(x){ return x.id===a.colabId; });
+  if(c&&c.status==='afastado'){ c.status=(a.prev==='experiencia'||a.prev==='ativo')?a.prev:'ativo'; sD('colabs',C,c.id); }
+  addHistItem(a.colabId,'retorno','Retorno de afastamento ('+(AFAST_MOT[a.motivo]||a.motivo)+')',data);
+  fMo('m-afast-ret'); toast('Retorno registrado.'); renderAfastamentos(); renderDash(); if(typeof renderColabs==='function') renderColabs();
+}
+function afastNaoRetornou(id){
+  var a=afastLista().find(function(x){ return x.id===id; }); if(!a) return;
+  var c=gD('colabs').find(function(x){ return x.id===a.colabId; });
+  document.getElementById('af-p-id').value=id; document.getElementById('af-p-nome').textContent=(c?c.nome:'')+' · previsto para '+(a.fim?fmD(a.fim):'—');
+  document.getElementById('af-p-data').value=''; document.getElementById('af-p-data').disabled=false; document.getElementById('af-p-indef').checked=false; document.getElementById('af-p-obs').value='';
+  aMo('m-afast-pror');
+}
+function afastProrrogar(){
+  var id=document.getElementById('af-p-id').value, indef=document.getElementById('af-p-indef').checked, data=indef?'':document.getElementById('af-p-data').value;
+  var a=afastLista().find(function(x){ return x.id===id; }); if(!a) return;
+  if(!indef&&!data){ toast('Informe a nova data de retorno ou marque "sem data definida"',true); return; }
+  var nota='Prorrogado em '+fmD(hoje())+(data?' até '+fmD(data):' sem data definida')+(document.getElementById('af-p-obs').value.trim()?' ('+document.getElementById('af-p-obs').value.trim()+')':'');
+  a.fim=data; a.obs=(a.obs?a.obs+'\n':'')+nota; afastGravar(a);
+  fMo('m-afast-pror'); toast('Afastamento prorrogado.'); renderAfastamentos(); renderDash();
+}
+function afastExcluir(id){
+  var a=afastLista().find(function(x){ return x.id===id; }); if(!a) return;
+  conf('Excluir este registro de afastamento? (use só para lançamento errado)',function(){
+    sD('historico',gD('historico').filter(function(h){ return h.id!==id; }));
+    if(a.st==='ativo'){ var C=gD('colabs'), c=C.find(function(x){ return x.id===a.colabId; }); if(c&&c.status==='afastado'){ c.status=(a.prev==='experiencia'||a.prev==='ativo')?a.prev:'ativo'; sD('colabs',C,c.id); } }
+    toast('Registro excluído.'); renderAfastamentos(); renderDash();
+  },'Excluir');
+}
+function renderAfastamentos(){
+  var sEl=document.getElementById('af-setor-f'); if(!sEl) return;
+  if(sEl.options.length<=1) gSetores().forEach(function(s){ var o=document.createElement('option'); o.value=s; o.textContent=s; sEl.appendChild(o); });
+  var mEl=document.getElementById('af-mot-f');
+  if(mEl.options.length<=1) Object.keys(AFAST_MOT).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=AFAST_MOT[k]; mEl.appendChild(o); });
+  var q=_nrmBusca(document.getElementById('af-q').value), sf=sEl.value, mf=mEl.value, sit=document.getElementById('af-sit-f').value;
+  var C=gD('colabs'), hj=hoje();
+  var todos=afastLista().map(function(a){ return {a:a,c:C.find(function(x){ return x.id===a.colabId; }),s:afastSit(a)}; }).filter(function(x){ return x.c; });
+  var ativos=todos.filter(function(x){ return x.a.st==='ativo'; });
+  var nRet=ativos.filter(function(x){ return x.s.k==='atrasado'||x.s.k==='hoje'||x.s.k==='breve'; }).length;
+  var nAtr=ativos.filter(function(x){ return x.s.k==='atrasado'; }).length;
+  var nInd=ativos.filter(function(x){ return x.s.k==='indef'; }).length;
+  var nEnc=todos.filter(function(x){ return x.a.st==='retornou'&&(x.a.ret||'').slice(0,4)===hj.slice(0,4); }).length;
+  document.getElementById('af-stats').innerHTML=
+    '<div class="sc or"><div class="sl">Em afastamento</div><div class="sv">'+ativos.length+'</div><div class="ss">fora de férias e avaliações</div></div>'+
+    '<div class="sc re"><div class="sl">Retorno em 7 dias ou vencido</div><div class="sv">'+nRet+'</div><div class="ss">'+nAtr+' atrasado(s)</div></div>'+
+    '<div class="sc bl"><div class="sl">Sem data de retorno</div><div class="sv">'+nInd+'</div><div class="ss">acompanhar</div></div>'+
+    '<div class="sc gv"><div class="sl">Retornaram neste ano</div><div class="sv">'+nEnc+'</div></div>';
+  var semReg=C.filter(function(c){ return c.status==='afastado'&&!ativos.some(function(x){ return x.c.id===c.id; }); });
+  document.getElementById('af-aviso').innerHTML=semReg.length?'<div class="alert alert-or"><span class="alert-ic">&#9888;</span><div><div class="at">'+semReg.length+' colaborador(es) com status Afastado e sem registro de afastamento</div><div class="as">'+semReg.map(function(c){ return '<a href="#" style="text-decoration:underline" onclick="abrirAfast(\''+c.id+'\');return false">'+esc(c.nome)+'</a>'; }).join(', ')+' — clique no nome para registrar o motivo e a data de retorno.</div></div></div>':'';
+  var L=todos.filter(function(x){
+    if(q&&_nrmBusca(x.c.nome+' '+(x.c.cargo||'')).indexOf(q)<0) return false;
+    if(sf&&x.c.setor!==sf) return false;
+    if(mf&&x.a.motivo!==mf) return false;
+    if(sit==='ativos') return x.a.st==='ativo';
+    if(sit==='retorno') return x.a.st==='ativo'&&(x.s.k==='atrasado'||x.s.k==='hoje'||x.s.k==='breve');
+    if(sit==='encerrados') return x.a.st==='retornou';
+    return true;
+  }).sort(function(x,y){
+    var ox=x.a.st==='ativo'?0:1, oy=y.a.st==='ativo'?0:1; if(ox!==oy) return ox-oy;
+    return (x.a.fim||'9999').localeCompare(y.a.fim||'9999')||x.c.nome.localeCompare(y.c.nome);
+  });
+  document.getElementById('af-cnt').textContent='Afastamentos ('+L.length+')';
+  document.getElementById('af-tb').innerHTML=L.map(function(x){
+    var a=x.a, c=x.c, ac='';
+    if(a.st==='ativo'){
+      ac+='<button class="btn btn-p btn-sm" onclick="afastRetorno(\''+a.id+'\')">Retornou</button> <button class="btn btn-s btn-sm" onclick="afastNaoRetornou(\''+a.id+'\')">Prorrogar</button> ';
+    }
+    ac+='<button class="btn btn-s btn-sm" onclick="abrirHistorico(\''+c.id+'\')">Histórico</button> <button class="btn btn-d btn-sm" onclick="afastExcluir(\''+a.id+'\')" title="Excluir lançamento errado">Excluir</button>';
+    return '<tr><td><div class="nm">'+esc(c.nome)+'</div><div class="tsm tmut">'+esc(c.cargo||'—')+' · '+esc(c.setor||'—')+'</div></td>'+
+      '<td>'+esc(AFAST_MOT[a.motivo]||a.motivo)+'</td>'+
+      '<td class="fmono tsm">'+fmD(a.ini)+'</td>'+
+      '<td class="fmono tsm">'+(a.st==='retornou'?'<span class="tmut">retornou '+fmD(a.ret)+'</span>':(a.fim?fmD(a.fim):'<span class="tmut">sem data</span>'))+'</td>'+
+      '<td><span class="badge '+x.s.b+'">'+x.s.t+'</span></td>'+
+      '<td class="tsm" style="max-width:240px;white-space:pre-wrap">'+esc(a.obs||'')+'</td>'+
+      '<td style="white-space:nowrap">'+ac+'</td></tr>';
+  }).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">Nenhum afastamento neste filtro</td></tr>';
+}
+function renderDashRetornos(){
+  var el=document.getElementById('dash-retornos'); if(!el) return;
+  var C=gD('colabs'), hj=hoje();
+  var L=afastLista().filter(function(a){ return a.st==='ativo'&&a.fim&&diasAte(a.fim)<=7; }).map(function(a){ return {a:a,c:C.find(function(x){ return x.id===a.colabId; }),s:afastSit(a)}; }).filter(function(x){ return x.c; })
+    .sort(function(x,y){ return x.a.fim.localeCompare(y.a.fim); });
+  el.innerHTML=L.map(function(x){
+    var cor=x.s.k==='atrasado'?'var(--red)':x.s.k==='hoje'?'var(--orange)':'var(--verde)';
+    var txt=x.s.k==='atrasado'?'Retorno previsto em '+fmD(x.a.fim)+' · há '+Math.abs(diasAte(x.a.fim))+' dia(s), confirmar se voltou':x.s.k==='hoje'?'Retorno previsto para hoje ('+fmD(x.a.fim)+')':'Retorno previsto em '+fmD(x.a.fim)+' (em '+diasAte(x.a.fim)+' dia(s))';
+    var btns='<button class="btn btn-p btn-sm" onclick="afastRetorno(\''+x.a.id+'\')">Retornou</button><button class="btn btn-s btn-sm" onclick="afastNaoRetornou(\''+x.a.id+'\')">Não retornou</button>';
+    if(x.s.k==='atrasado') btns+='<button class="btn btn-d btn-sm" onclick="abrirDesligamento(\''+x.c.id+'\')">Desligar</button>';
+    return '<div style="display:flex;align-items:center;gap:10px;padding:8px 11px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid '+cor+';border-radius:var(--radius);flex-wrap:wrap"><div style="flex:1;min-width:190px"><div style="font-size:13px;font-weight:500">'+esc(x.c.nome)+'</div><div class="tsm tmut">'+esc(x.c.cargo||'—')+' · '+esc(x.c.setor||'—')+' · '+esc(AFAST_MOT[x.a.motivo]||x.a.motivo)+'</div><div class="tsm" style="color:'+cor+'">'+txt+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+btns+'</div></div>';
+  }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhum retorno de afastamento previsto para os próximos 7 dias</div>';
 }
 
 /* ===== CALENDÁRIO (aniversários + datas de endomarketing) ===== */
