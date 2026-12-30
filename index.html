@@ -243,7 +243,7 @@ const SETORES = {
       {id:'notas', nome:'Bloco de Notas', ativo:true},
       {id:'dash_dp', nome:'Dashboard DP', ativo:true},
       {id:'dash_manutencao', nome:'Dashboard Manutenção', ativo:true},
-      {id:'dash_voucher', nome:'Dashboard Voucher', ativo:true},
+      {id:'dash_voucher', nome:'Dashboard Voucher', ativo:false},
       {id:'relatorio_consolidado', nome:'Relatório Consolidado', ativo:false},
       {id:'config', nome:'Configuração', ativo:true},
     ]
@@ -268,8 +268,8 @@ const SETORES = {
     sub: 'Papelada',
     img: './img/voucher.jpg',
     nome: 'Vouchers',
-    ativo: true,
-    url: './voucher/',
+    ativo: false,
+    oculto: true,
     submenus: []
   },
   recepcao: {
@@ -1084,7 +1084,7 @@ const ICONES = {
   aeb:'<path d="M7 3v8a2 2 0 0 0 4 0V3M9 3v18M17 3c-2 2-3 4.5-3 7 0 1.7.9 3 3 3zM17 13v8"/>',
   relatorio:'<path d="M4 20V4M4 20h16M8 16v-5M12 16V8M16 16v-3"/>'
 };
-const PORTAL_ATUALIZADO = '14/11/2026'; // atualizar a cada publicação do menu
+const PORTAL_ATUALIZADO = '30/12/2026'; // atualizar a cada publicação do menu
 function renderHome(main){
   main.classList.remove('encaixado');
   main.classList.add('home');
@@ -1094,7 +1094,7 @@ function renderHome(main){
       <p>Toque em um quadrado para entrar. Dentro de cada sistema, o botão VOLTAR traz você de volta para cá.</p>
     </div>
     <div class="tile-grid">
-      ${Object.entries(SETORES).map(([id,t])=>`
+      ${Object.entries(SETORES).filter(([id,t])=>!t.oculto).map(([id,t])=>`
         <button class="tile ${t.ativo?'':'bloqueado'}" data-setor="${id}" ${t.ativo?'':'disabled'}
           style="background-image:url('${t.img||''}')">
           ${t.ativo?'':'<span class="t-soon">Em breve</span>'}
