@@ -121,7 +121,20 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px;flex-wrap:wrap}
 .shl{display:flex;align-items:center;gap:8px;flex:1;flex-wrap:wrap}
 .flex{display:flex}.aic{align-items:center}.gap2{gap:8px}.fw{flex-wrap:wrap}
-.mt4{margin-top:14px}.mt2{margin-top:8px}.mb4{margin-bottom:14px}
+.mt4{margin-top:14px}
+.cfg-tabs{display:flex;gap:2px;flex-wrap:wrap;border-bottom:1px solid var(--border);margin-bottom:16px}
+.cfg-tab{background:none;border:none;border-bottom:2px solid transparent;padding:10px 16px;font-size:13px;font-weight:500;color:var(--text3);cursor:pointer;font-family:inherit;margin-bottom:-1px}
+.cfg-tab:hover{color:var(--text)}
+.cfg-tab.on{color:var(--verde);border-bottom-color:var(--verde);font-weight:600}
+.cfg-sec{display:none}.cfg-sec.on{display:block}
+.cfg-sec>.card+.card,.cfg-sec>.g2+.card,.cfg-sec>.card+.g2{margin-top:14px}
+.resp-t{width:100%;border-collapse:collapse;font-size:13px}
+.resp-t th{text-align:left;font-size:11px;font-weight:600;color:var(--text3);padding:6px 8px;border-bottom:1px solid var(--border);text-transform:none}
+.resp-t td{padding:7px 8px;border-bottom:1px solid var(--border);vertical-align:middle}
+.resp-t select{width:100%;min-width:190px}
+.resp-t tr.resp-g td{background:var(--surface2)}
+.cfg-chip{display:inline-flex;align-items:center;gap:6px;background:var(--surface2);border:1px solid var(--border);border-radius:20px;padding:5px 12px;font-size:13px}
+.mt2{margin-top:8px}.mb4{margin-bottom:14px}
 .tsm{font-size:12px}.tmut{color:var(--text3)}.fmono{font-family:'DM Mono',monospace}
 .div{height:1px;background:var(--border);margin:10px 0}
 .ir{display:flex;gap:8px;align-items:flex-start;padding:8px 0;border-bottom:1px solid var(--border)}
@@ -716,9 +729,164 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
 
     <!-- CONFIGURAÇÕES -->
     <div class="page" id="page-configuracoes">
-      <div class="g2">
-
-        <!-- USUÁRIOS E SENHAS -->
+      <div class="cfg-tabs" id="cfg-tabs">
+        <button class="cfg-tab" data-t="geral" onclick="cfgTab('geral')">Geral</button>
+        <button class="cfg-tab" data-t="setores" onclick="cfgTab('setores')">Setores e liderança</button>
+        <button class="cfg-tab" data-t="cargos" onclick="cfgTab('cargos')">Cargos e hierarquia</button>
+        <button class="cfg-tab" data-t="docs" onclick="cfgTab('docs')">Documentos e EPI</button>
+        <button class="cfg-tab" data-t="afast" onclick="cfgTab('afast')">Afastamentos e alertas</button>
+        <button class="cfg-tab" data-t="usuarios" onclick="cfgTab('usuarios')">Usuários</button>
+        <button class="cfg-tab" data-t="dados" onclick="cfgTab('dados')">Dados</button>
+      </div>
+      <div class="cfg-sec" id="cfg-sec-geral">
+        <div class="g2">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">🏨 Dados do hotel</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
+            <div class="fg">
+              <div class="fgr full"><label>Nome do hotel</label><input type="text" id="cfg-hotel" oninput="salvCfg()"></div>
+              <div class="fgr"><label>UHs total</label><input type="number" id="cfg-uhs" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Cidade / Estado</label><input type="text" id="cfg-cidade" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Regional (R1/R2/R3)</label><input type="text" id="cfg-regional" oninput="salvCfg()"></div>
+              <div class="fgr full"><label>Gerente Geral</label><input type="text" id="cfg-gm" oninput="salvCfg()"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Parâmetros do Portal DP</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
+            <span class="tsm tmut">Salário família e férias usados nos cálculos do portal.</span>
+            <div class="fg">
+              <div class="fgr"><label>Faixa sal. família — Renda até (R$)</label><input type="number" id="cfg-sf-teto" placeholder="1800" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Valor sal. família por filho (R$)</label><input type="number" id="cfg-sf-valor" placeholder="59" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Dias de férias padrão (CLT)</label><input type="number" id="cfg-fer-dias" placeholder="30" oninput="salvCfg()"></div>
+            </div>
+          </div>
+        </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">ℹ Informações do sistema</span></div>
+          <div class="card-body" id="cfg-info-sistema"></div>
+        </div>
+      </div>
+      <div class="cfg-sec" id="cfg-sec-setores">
+        <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">◫ Setores</span>
+          <button class="btn btn-p btn-sm" onclick="abrirNovoSetor()">+ Setor</button>
+        </div>
+        <div class="card-body">
+          <div id="cfg-setores-lista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Responsável por setor</span>
+            <button class="btn btn-s btn-sm" onclick="respSalvarSugestoes()">Salvar sugestões em todos os setores</button></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
+            <span class="tsm tmut">Quem responde pelo setor nos documentos (Termo de Uniforme, Termo de Crachá, Ficha de EPI) e nas avaliações de 45 dias, 90 dias e anual. O substituto assume quando o responsável estiver afastado ou desligado. Setores deixados em "Automático" usam a sugestão; sem sugestão, valem a Gerência geral.</span>
+            <div style="overflow-x:auto"><div id="cfg-resp-lista"></div></div>
+          </div>
+        </div>
+      </div>
+      <div class="cfg-sec" id="cfg-sec-cargos">
+        <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">◉ Cargos / Funções</span>
+          <button class="btn btn-p btn-sm" onclick="abrirNovoCargo()">+ Cargo</button>
+        </div>
+        <div class="card-body">
+          <div id="cfg-cargos-lista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+        </div>
+      </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">🗂 Hierarquia de cargos (organograma)</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
+            <span class="tsm tmut">Define a ordem dos cargos no organograma. Nível 1 = topo do setor (chefe/gerente); números maiores ficam abaixo. Para A&B, use o grupo "salao" ou "cozinha".</span>
+            <div id="cfg-hier-pend"></div>
+            <div id="cfg-hierarquia-lista"></div>
+            <div class="fg" style="margin-top:8px;">
+              <div class="fgr"><label>Cargo</label><input type="text" id="novo-hier-cargo"></div>
+              <div class="fgr"><label>Setor</label><input type="text" id="novo-hier-setor" placeholder="Ex: Recepção, A&B, Manutenção"></div>
+              <div class="fgr"><label>Nível (1 = topo)</label><input type="number" id="novo-hier-nivel" value="3" min="1" max="9"></div>
+              <div class="fgr"><label>Grupo (só A&B)</label>
+                <select id="novo-hier-grupo">
+                  <option value="">— nenhum —</option>
+                  <option value="salao">Salão</option>
+                  <option value="cozinha">Cozinha</option>
+                </select>
+              </div>
+            </div>
+            <button class="btn btn-g btn-sm" onclick="addHierarquia()">+ Adicionar cargo à hierarquia</button>
+          </div>
+        </div>
+      </div>
+      <div class="cfg-sec" id="cfg-sec-docs">
+        <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">&#128203; Checklist de Admissão</span>
+          <button class="btn btn-p btn-sm" onclick="abrirNovoDoc()">+ Documento</button>
+        </div>
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Documentos exigidos na admissão. Marque os obrigatórios. Estes itens aparecem na tela de Documentos para cada colaborador.</div>
+          <div id="cfg-docs-lista" style="display:flex;flex-direction:column;gap:6px"></div>
+        </div>
+      </div>
+        <div class="card">
+        <div class="card-hdr">
+          <span class="card-title">🦺 Tipos de EPI cadastrados</span>
+          <button class="btn btn-s btn-sm" onclick="epiCarregarListaPadrao()" title="Cria os tipos e liga cada um às funções (Camareira, Cozinha, Manutenção, Limpeza)">Carregar lista padrão por função</button>
+          <button class="btn btn-p btn-sm" onclick="abrirTipoEPI()">+ Tipo de EPI</button>
+        </div>
+        <div class="card-body">
+          <div style="font-size:12px;color:var(--text3);margin-bottom:12px">
+            Cadastre aqui os EPIs utilizados no hotel. O número CA e a validade padrão serão preenchidos automaticamente ao registrar uma entrega.
+          </div>
+          <div id="cfg-epi-lista" style="display:flex;flex-direction:column;gap:7px"></div>
+        </div>
+      </div>
+        <div class="card">
+        <div class="card-hdr"><span class="card-title">📁 Pasta de fichas no Google Drive</span></div>
+        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
+          <div class="fgr">
+            <label>Link da pasta do Drive com as fichas de EPI</label>
+            <input type="text" id="cfg-drive-epi" placeholder="https://drive.google.com/drive/folders/..." oninput="salvCfg()">
+          </div>
+          <div style="font-size:12px;color:var(--text3)">
+            Cole aqui o link da pasta compartilhada. O botão "Fichas no Drive" na tela de EPI abrirá este endereço.
+          </div>
+          <button class="btn btn-s btn-sm" style="align-self:flex-start" onclick="abrirDrive()">↗ Testar link</button>
+        </div>
+      </div>
+      </div>
+      <div class="cfg-sec" id="cfg-sec-afast">
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Prazos e alertas</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
+            <span class="tsm tmut">Quando o Dashboard avisa sobre contratos, testes de função e retornos de afastamento.</span>
+            <div class="fg">
+              <div class="fgr"><label>Alerta contrato vencendo (dias)</label><input type="number" id="cfg-alerta-dias" placeholder="15" oninput="salvCfg()"></div>
+              <div class="fgr" style="display:none"><label>Alerta ASO vencendo (dias)</label><input type="number" id="cfg-aso-alerta" placeholder="30" oninput="salvCfg()" style="display:none"></div>
+              <div class="fgr"><label>Teste de função — setor p/ setor (dias)</label><input type="number" id="cfg-teste-setor" placeholder="30" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Teste de função — liderança (dias)</label><input type="number" id="cfg-teste-lideranca" placeholder="90" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Teste de função — gerência (dias)</label><input type="number" id="cfg-teste-gerencia" placeholder="180" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Alerta teste de função vencendo (dias)</label><input type="number" id="cfg-teste-alerta" placeholder="15" oninput="salvCfg()"></div>
+              <div class="fgr"><label>Avisar retorno de afastamento (dias antes)</label><input type="number" id="cfg-afast-dias" min="1" max="60" placeholder="7" onchange="afastDiasSalvar(this.value)"></div>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-hdr"><span class="card-title">Motivos de afastamento</span></div>
+          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
+            <span class="tsm tmut">Motivos disponíveis ao registrar um afastamento. Os padrão não podem ser removidos; os que você adicionar aparecem na lista, no filtro e nos relatórios.</span>
+            <div id="cfg-afast-mot" style="display:flex;flex-wrap:wrap;gap:8px"></div>
+            <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+              <input type="text" id="cfg-afast-novo" placeholder="Novo motivo (ex.: Licença estudo)" style="max-width:300px" onkeydown="if(event.key==='Enter')afastMotAdd()">
+              <button class="btn btn-p btn-sm" onclick="afastMotAdd()">+ Adicionar motivo</button>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="cfg-sec" id="cfg-sec-usuarios">
         <div class="card">
           <div class="card-hdr"><span class="card-title">🔐 Usuários e senhas</span></div>
           <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
@@ -737,30 +905,8 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
             <button class="btn btn-g btn-sm" onclick="addUsuarioDP()">+ Adicionar usuário</button>
           </div>
         </div>
-
-        <!-- HIERARQUIA DE CARGOS (ORGANOGRAMA) -->
-        <div class="card" style="grid-column:1/-1">
-          <div class="card-hdr"><span class="card-title">🗂 Hierarquia de cargos (organograma)</span></div>
-          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
-            <span class="tsm tmut">Define a ordem dos cargos no organograma. Nível 1 = topo do setor (chefe/gerente); números maiores ficam abaixo. Para A&B, use o grupo "salao" ou "cozinha".</span>
-            <div id="cfg-hierarquia-lista"></div>
-            <div class="fg" style="margin-top:8px;">
-              <div class="fgr"><label>Cargo</label><input type="text" id="novo-hier-cargo"></div>
-              <div class="fgr"><label>Setor</label><input type="text" id="novo-hier-setor" placeholder="Ex: Recepção, A&B, Manutenção"></div>
-              <div class="fgr"><label>Nível (1 = topo)</label><input type="number" id="novo-hier-nivel" value="3" min="1" max="9"></div>
-              <div class="fgr"><label>Grupo (só A&B)</label>
-                <select id="novo-hier-grupo">
-                  <option value="">— nenhum —</option>
-                  <option value="salao">Salão</option>
-                  <option value="cozinha">Cozinha</option>
-                </select>
-              </div>
-            </div>
-            <button class="btn btn-g btn-sm" onclick="addHierarquia()">+ Adicionar cargo à hierarquia</button>
-          </div>
-        </div>
-
-        <!-- DADOS DO HOTEL -->
+      </div>
+      <div class="cfg-sec" id="cfg-sec-dados">
         <div class="card">
           <div class="card-hdr"><span class="card-title">🏨 Dados do hotel</span></div>
           <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
@@ -772,105 +918,6 @@ tbody td{padding:10px 12px;font-size:13px;color:var(--text2)}
               <div class="fgr full"><label>Gerente Geral</label><input type="text" id="cfg-gm" oninput="salvCfg()"></div>
             </div>
           </div>
-        </div>
-
-        <!-- PARÂMETROS DO PORTAL DP -->
-        <div class="card">
-          <div class="card-hdr"><span class="card-title">⚙ Parâmetros do Portal DP</span></div>
-          <div class="card-body" style="display:flex;flex-direction:column;gap:11px">
-            <div class="fg">
-              <div class="fgr"><label>Faixa sal. família — Renda até (R$)</label><input type="number" id="cfg-sf-teto" placeholder="1800" oninput="salvCfg()"></div>
-              <div class="fgr"><label>Valor sal. família por filho (R$)</label><input type="number" id="cfg-sf-valor" placeholder="59" oninput="salvCfg()"></div>
-              <div class="fgr"><label>Dias de férias padrão (CLT)</label><input type="number" id="cfg-fer-dias" placeholder="30" oninput="salvCfg()"></div>
-              <div class="fgr"><label>Alerta contrato vencendo (dias)</label><input type="number" id="cfg-alerta-dias" placeholder="15" oninput="salvCfg()"></div>
-              <div class="fgr" style="display:none"><label>Alerta ASO vencendo (dias)</label><input type="number" id="cfg-aso-alerta" placeholder="30" oninput="salvCfg()" style="display:none"></div>
-              <div class="fgr"><label>Teste de função — setor p/ setor (dias)</label><input type="number" id="cfg-teste-setor" placeholder="30" oninput="salvCfg()"></div>
-              <div class="fgr"><label>Teste de função — liderança (dias)</label><input type="number" id="cfg-teste-lideranca" placeholder="90" oninput="salvCfg()"></div>
-              <div class="fgr"><label>Teste de função — gerência (dias)</label><input type="number" id="cfg-teste-gerencia" placeholder="180" oninput="salvCfg()"></div>
-              <div class="fgr"><label>Alerta teste de função vencendo (dias)</label><input type="number" id="cfg-teste-alerta" placeholder="15" oninput="salvCfg()"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- SETORES -->
-      <div class="card mt4">
-        <div class="card-hdr">
-          <span class="card-title">◫ Setores</span>
-          <button class="btn btn-p btn-sm" onclick="abrirNovoSetor()">+ Setor</button>
-        </div>
-        <div class="card-body">
-          <div id="cfg-setores-lista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-        </div>
-      </div>
-
-      <!-- CARGOS -->
-      <div class="card mt4">
-        <div class="card-hdr">
-          <span class="card-title">◉ Cargos / Funções</span>
-          <button class="btn btn-p btn-sm" onclick="abrirNovoCargo()">+ Cargo</button>
-        </div>
-        <div class="card-body">
-          <div id="cfg-cargos-lista" style="display:flex;flex-wrap:wrap;gap:8px"></div>
-        </div>
-      </div>
-
-      <!-- CHECKLIST DE DOCUMENTOS -->
-      <div class="card mt4">
-        <div class="card-hdr">
-          <span class="card-title">&#128203; Checklist de Admissão</span>
-          <button class="btn btn-p btn-sm" onclick="abrirNovoDoc()">+ Documento</button>
-        </div>
-        <div class="card-body">
-          <div style="font-size:12px;color:var(--text3);margin-bottom:12px">Documentos exigidos na admissão. Marque os obrigatórios. Estes itens aparecem na tela de Documentos para cada colaborador.</div>
-          <div id="cfg-docs-lista" style="display:flex;flex-direction:column;gap:6px"></div>
-        </div>
-      </div>
-
-      <!-- TIPOS DE EPI -->
-      <div class="card mt4">
-        <div class="card-hdr">
-          <span class="card-title">🦺 Tipos de EPI cadastrados</span>
-          <button class="btn btn-s btn-sm" onclick="epiCarregarListaPadrao()" title="Cria os tipos e liga cada um às funções (Camareira, Cozinha, Manutenção, Limpeza)">Carregar lista padrão por função</button>
-          <button class="btn btn-p btn-sm" onclick="abrirTipoEPI()">+ Tipo de EPI</button>
-        </div>
-        <div class="card-body">
-          <div style="font-size:12px;color:var(--text3);margin-bottom:12px">
-            Cadastre aqui os EPIs utilizados no hotel. O número CA e a validade padrão serão preenchidos automaticamente ao registrar uma entrega.
-          </div>
-          <div id="cfg-epi-lista" style="display:flex;flex-direction:column;gap:7px"></div>
-        </div>
-      </div>
-
-      <!-- LINK DO DRIVE -->
-      <div class="card mt4">
-        <div class="card-hdr"><span class="card-title">📁 Pasta de fichas no Google Drive</span></div>
-        <div class="card-body" style="display:flex;flex-direction:column;gap:12px">
-          <div class="fgr">
-            <label>Link da pasta do Drive com as fichas de EPI</label>
-            <input type="text" id="cfg-drive-epi" placeholder="https://drive.google.com/drive/folders/..." oninput="salvCfg()">
-          </div>
-          <div style="font-size:12px;color:var(--text3)">
-            Cole aqui o link da pasta compartilhada. O botão "Fichas no Drive" na tela de EPI abrirá este endereço.
-          </div>
-          <button class="btn btn-s btn-sm" style="align-self:flex-start" onclick="abrirDrive()">↗ Testar link</button>
-        </div>
-      </div>
-
-      <!-- BACKUP -->
-      <div class="g2 mt4">
-        <div class="card">
-          <div class="card-hdr"><span class="card-title">💾 Dados</span></div>
-          <div class="card-body" style="display:flex;flex-direction:column;gap:0">
-            <div style="display:flex;align-items:center;justify-content:space-between;padding:10px 0">
-              <div><div style="font-size:13px;font-weight:500;color:var(--red)">Limpar todos os dados</div><div class="tsm tmut">Ação irreversível</div></div>
-              <button class="btn btn-d btn-sm" onclick="limparTudo()">⚠ Limpar</button>
-            </div>
-          </div>
-        </div>
-        <div class="card">
-          <div class="card-hdr"><span class="card-title">ℹ Informações do sistema</span></div>
-          <div class="card-body" id="cfg-info-sistema"></div>
         </div>
       </div>
     </div>
@@ -1847,7 +1894,8 @@ const SETOR_NOME_GLOBAL = {
   'ab-salao':'A&B Salão','ab-cozinha':'A&B Cozinha',
   'manutencao':'Manutenção','administrativo':'Administrativo',
   'gerencia':'Gerência',
-  'ab':'A&B Salão','cozinha':'A&B Cozinha','lazer':'Lazer','reservas':'Reservas'
+  'ab':'A&B Salão','cozinha':'A&B Cozinha','lazer':'Lazer','reservas':'Reservas',
+  'dp':'DP','financeiro':'Financeiro','compras':'Compras','almoxarifado':'Almoxarifado'
 };
 function nomeSetor(slug){ return SETOR_NOME_GLOBAL[slug] || slug || ''; }
 
@@ -3379,7 +3427,7 @@ function abrirHistorico(colabId){
 }
 
 function renderHistLista(colabId){
-  const H=gD('historico').filter(h=>h.colabId===colabId).sort((a,b)=>b.data.localeCompare(a.data));
+  const H=gD('historico').filter(h=>h.colabId===colabId&&h.tipo!=='responsavel'&&h.tipo!=='config').sort((a,b)=>b.data.localeCompare(a.data));
   document.getElementById('hist-lista').innerHTML=H.map(h=>`<div class="hist-item">
     <div class="hist-dot" style="background:${HIST_COR[h.tipo]||'#7a9a77'}1a;color:${HIST_COR[h.tipo]||'#7a9a77'}">${HIST_IC[h.tipo]||'📝'}</div>
     <div class="hist-body">
@@ -4654,6 +4702,11 @@ function renderConfiguracoes(){
   renderCfgEPI();
   renderCfgUsuariosDP();
   renderCfgHierarquia();
+  renderCfgHierPend();
+  renderCfgResp();
+  renderCfgAfast();
+  var _tb='geral'; try{ _tb=sessionStorage.getItem('dp_cfg_tab')||'geral'; }catch(e){}
+  cfgTab(_tb);
   // Info do sistema
   const col=gD('colabs');const cand=gD('candidatos');const fer=gD('ferias');const hist=gD('historico');
   document.getElementById('cfg-info-sistema').innerHTML=`
@@ -4719,7 +4772,7 @@ async function addHierarquia(){
     document.getElementById('novo-hier-setor').value='';
     document.getElementById('novo-hier-nivel').value='3';
     document.getElementById('novo-hier-grupo').value='';
-    renderCfgHierarquia();
+    renderCfgHierarquia(); renderCfgHierPend();
     toast('Cargo adicionado à hierarquia!');
   }catch(e){ toast('Erro ao adicionar: '+(e.message||e), true); }
 }
@@ -4733,7 +4786,7 @@ async function editHierarquiaNivel(id, valor){
     const h = hierarquiaLista.find(function(x){ return x.id===id; });
     if(h) h.nivel = nivel;
     reconstruirHierarquiaAtiva();
-    renderCfgHierarquia();
+    renderCfgHierarquia(); renderCfgHierPend();
     toast('Nível atualizado!');
   }catch(e){ toast('Erro ao atualizar: '+(e.message||e), true); }
 }
@@ -4746,7 +4799,7 @@ async function delHierarquia(id){
     if(error) throw error;
     hierarquiaLista = hierarquiaLista.filter(function(x){ return x.id!==id; });
     reconstruirHierarquiaAtiva();
-    renderCfgHierarquia();
+    renderCfgHierarquia(); renderCfgHierPend();
     toast('Cargo removido da hierarquia.');
   }catch(e){ toast('Erro ao remover: '+(e.message||e), true); }
 }
@@ -5201,27 +5254,177 @@ function epiPendencias(){
 /* ---- Gerador de documentos (modal) ---- */
 var DG={ids:new Set(),epi:{}};
 /* ---- Gestor responsável (líder do setor; sem líder, o mais alto na hierarquia) ---- */
-function gestorGeral(){ try{ return localStorage.getItem('dp_gestor_termo')||'Eduardo Rohden'; }catch(e){ return 'Eduardo Rohden'; } }
-function gestorDe(c){
-  var ativos=gD('colabs').filter(function(x){ return x.status!=='desligado'&&x.id!==c.id; });
-  var meu=nivelCargo(c.cargo);
-  function pick(lista){
-    if(!lista.length) return null;
-    // exclui quem está igual ou abaixo do colaborador (nunca é gestor de quem está acima)
-    var acima=lista.filter(function(x){ var nv=nivelCargo(x.cargo); return x.lider==='sim'?(nv<=meu||meu===99):(nv<meu); });
-    if(c.lider==='sim') acima=acima.filter(function(x){ return nivelCargo(x.cargo)<meu; });
-    if(!acima.length) return null;
-    acima.sort(function(a,b){
-      var la=a.lider==='sim'?0:1, lb=b.lider==='sim'?0:1;
-      return la-lb||(nivelCargo(a.cargo)-nivelCargo(b.cargo))||String(a.adm||'9999').localeCompare(String(b.adm||'9999'))||a.nome.localeCompare(b.nome);
-    });
-    return acima[0];
-  }
-  var setor=normCargo(c.setor);
-  var g=pick(ativos.filter(function(x){ return normCargo(x.setor)===setor; }));
-  if(!g&&setor.indexOf('a&b')===0) g=pick(ativos.filter(function(x){ return normCargo(x.setor).indexOf('a&b')===0; }));
-  return g?g.nome:gestorGeral();
+/* ---- Responsável por setor (guardado no Histórico, tipo "responsavel", sem tabela nova) ---- */
+var RESP_GERAL='*';
+function _chave(setor){ var n=normCargo(setor||''); return (n==='gerencia'||n==='*')?RESP_GERAL:n; }
+function _respMatch(h){ if(h.tipo!=='responsavel') return null; var m=String(h.desc||'').match(/^\[resp:([^|\]]*)\|([^\]]*)\]/); return m?{chave:m[1],papel:m[2]}:null; }
+function respGet(chave,papel){ var H=gD('historico'); for(var i=0;i<H.length;i++){ var m=_respMatch(H[i]); if(m&&m.chave===chave&&m.papel===papel) return H[i]; } return null; }
+function respColab(chave,papel){ var r=respGet(chave,papel); return r?(gD('colabs').find(function(x){ return x.id===r.colabId; })||null):null; }
+function respSet(setor,papel,colabId){
+  var chave=_chave(setor), H=gD('historico'), ex=respGet(chave,papel);
+  if(!colabId){ if(ex) sD('historico',H.filter(function(h){ return h.id!==ex.id; }),ex.id); return; }
+  var rec={id:ex?ex.id:uid(),colabId:colabId,tipo:'responsavel',desc:'[resp:'+chave+'|'+papel+'] '+(chave===RESP_GERAL?'Gerência geral':setor),data:hoje()};
+  var i=ex?H.findIndex(function(h){ return h.id===ex.id; }):-1;
+  if(i>-1) H[i]=Object.assign({},H[i],rec); else H.push(rec);
+  sD('historico',H,rec.id);
 }
+function _respOn(x){ return !!x&&x.status!=='desligado'&&x.status!=='afastado'; }
+function respSugestao(setor){
+  var chave=_chave(setor), C=gD('colabs').filter(function(x){ return x.status!=='desligado'; });
+  if(chave===RESP_GERAL){
+    var gm=normCargo((gCfg().gm)||'');
+    return C.find(function(x){ return normCargo(x.cargo)==='gerente geral'; })||C.find(function(x){ return gm&&normCargo(x.nome)===gm; })||null;
+  }
+  if(chave.indexOf('a&b')===0){
+    var g=C.find(function(x){ var k=normCargo(x.cargo); return k.indexOf('gerente')>-1&&k.indexOf('a&b')>-1; });
+    if(g) return g;
+  }
+  var L=C.filter(function(x){ return _chave(x.setor)===chave&&(x.lider==='sim'||nivelCargo(x.cargo)<=2); });
+  L.sort(function(a,b){ return (nivelCargo(a.cargo)-nivelCargo(b.cargo))||((a.lider==='sim'?0:1)-(b.lider==='sim'?0:1))||String(a.adm||'9999').localeCompare(String(b.adm||'9999'))||a.nome.localeCompare(b.nome); });
+  return L[0]||null;
+}
+function respEfetivo(setor){
+  var chave=_chave(setor), p=respColab(chave,'principal'), s=respColab(chave,'substituto'), sug=respSugestao(setor), ef=null, org='config';
+  if(_respOn(p)) ef=p; else if(_respOn(s)) ef=s;
+  if(!ef&&_respOn(sug)){ ef=sug; org='sugestao'; }
+  if(!ef&&chave!==RESP_GERAL){ var g=respEfetivo(RESP_GERAL).efetivo; if(g){ ef=g; org='geral'; } }
+  return {principal:p,substituto:s,sugestao:sug,efetivo:ef,origem:ef?org:'nome'};
+}
+function gestorGeral(){
+  var g=respEfetivo(RESP_GERAL).efetivo; if(g) return g.nome;
+  try{ return gCfg().gm||localStorage.getItem('dp_gestor_termo')||'Eduardo Rohden'; }catch(e){ return 'Eduardo Rohden'; }
+}
+// Quem responde por este colaborador: o responsável do setor; se o próprio colaborador é o responsável, a Gerência geral.
+function gestorColabDe(c){
+  var ef=respEfetivo(c.setor).efetivo;
+  if(ef&&ef.id!==c.id) return ef;
+  var g=respEfetivo(RESP_GERAL).efetivo;
+  return (g&&g.id!==c.id)?g:null;
+}
+function gestorDe(c){ var g=gestorColabDe(c); return g?g.nome:gestorGeral(); }
+
+/* ---- Ajustes extras do portal (Histórico, tipo "config") ---- */
+function _cfgxTag(k){ return '[cfg:'+k+']'; }
+function _cfgxRow(k){ var t=_cfgxTag(k); return gD('historico').find(function(h){ return h.tipo==='config'&&String(h.desc||'').indexOf(t)===0; })||null; }
+function cfgXGet(k,def){ var r=_cfgxRow(k); if(!r) return def; try{ return JSON.parse(String(r.desc).slice(_cfgxTag(k).length).trim()); }catch(e){ return def; } }
+function cfgXSet(k,val){
+  var H=gD('historico'), ex=_cfgxRow(k), anc=ex?ex.colabId:((respEfetivo(RESP_GERAL).efetivo||gD('colabs').find(function(x){ return x.status!=='desligado'; })||{}).id);
+  if(!anc){ toast('Não foi possível gravar o ajuste.',true); return false; }
+  var rec={id:ex?ex.id:uid(),colabId:anc,tipo:'config',desc:_cfgxTag(k)+' '+JSON.stringify(val),data:hoje()};
+  var i=ex?H.findIndex(function(h){ return h.id===ex.id; }):-1;
+  if(i>-1) H[i]=Object.assign({},H[i],rec); else H.push(rec);
+  sD('historico',H,rec.id); return true;
+}
+var _afastExtras=[];
+function afastMotCarregar(){
+  _afastExtras.forEach(function(k){ delete AFAST_MOT[k]; });
+  _afastExtras=[];
+  (cfgXGet('afast_motivos',[])||[]).forEach(function(m){ if(m&&m.k&&m.n&&!AFAST_MOT[m.k]){ AFAST_MOT[m.k]=m.n; _afastExtras.push(m.k); } });
+}
+function _afastDias(){ return parseInt(cfgXGet('afast_dias',7))||7; }
+function afastDiasSalvar(v){ var n=Math.max(1,Math.min(60,parseInt(v)||7)); if(cfgXSet('afast_dias',n)){ toast('Prazo de aviso salvo.'); renderDash(); } }
+function afastMotAdd(){
+  if(!ehAdminDP()){ toast('Só Administradores podem alterar.',true); return; }
+  var el=document.getElementById('cfg-afast-novo'), n=el.value.trim(); if(!n) return;
+  afastMotCarregar();
+  if(Object.keys(AFAST_MOT).some(function(k){ return normCargo(AFAST_MOT[k])===normCargo(n); })){ toast('Esse motivo já existe.',true); return; }
+  var L=cfgXGet('afast_motivos',[])||[]; L.push({k:'x_'+uid().slice(0,6),n:n});
+  if(cfgXSet('afast_motivos',L)){ el.value=''; renderCfgAfast(); toast('Motivo adicionado.'); }
+}
+function afastMotDel(k){
+  if(!ehAdminDP()){ toast('Só Administradores podem alterar.',true); return; }
+  if(afastLista().some(function(a){ return a.motivo===k; })){ toast('Há afastamentos com este motivo; não dá para remover.',true); return; }
+  var L=(cfgXGet('afast_motivos',[])||[]).filter(function(m){ return m.k!==k; });
+  if(cfgXSet('afast_motivos',L)){ renderCfgAfast(); toast('Motivo removido.'); }
+}
+function renderCfgAfast(){
+  afastMotCarregar();
+  var el=document.getElementById('cfg-afast-mot'); if(!el) return;
+  var adm=ehAdminDP();
+  el.innerHTML=Object.keys(AFAST_MOT).map(function(k){
+    var extra=_afastExtras.indexOf(k)>-1;
+    return '<span class="cfg-chip">'+esc(AFAST_MOT[k])+(extra&&adm?'<button onclick="afastMotDel(\''+k+'\')" style="background:none;border:none;cursor:pointer;color:var(--text3);font-size:15px;line-height:1;padding:0" title="Remover">&#215;</button>':(extra?'':'<small class="tmut" style="font-size:10px">padrão</small>'))+'</span>';
+  }).join('');
+  var d=document.getElementById('cfg-afast-dias'); if(d) d.value=_afastDias();
+}
+
+/* ---- Configurações: seções (menu superior) ---- */
+function cfgTab(id){
+  var ok=false; document.querySelectorAll('.cfg-tab').forEach(function(b){ if(b.dataset.t===id) ok=true; });
+  if(!ok) id='geral';
+  document.querySelectorAll('.cfg-tab').forEach(function(b){ b.classList.toggle('on',b.dataset.t===id); });
+  document.querySelectorAll('.cfg-sec').forEach(function(p){ p.classList.toggle('on',p.id==='cfg-sec-'+id); });
+  try{ sessionStorage.setItem('dp_cfg_tab',id); }catch(e){}
+}
+
+/* ---- Configurações: responsável por setor ---- */
+var _respUI=[];
+function renderCfgResp(){
+  var el=document.getElementById('cfg-resp-lista'); if(!el) return;
+  var adm=ehAdminDP(), C=gD('colabs').filter(function(c){ return c.status!=='desligado'; }).sort(function(a,b){ return a.nome.localeCompare(b.nome); });
+  var cont={}; C.forEach(function(c){ var k=_chave(c.setor); cont[k]=(cont[k]||0)+1; });
+  var linhas=[{setor:RESP_GERAL,nome:'Gerência geral',n:cont[RESP_GERAL]||0}], vis={}; vis[RESP_GERAL]=1;
+  gSetores().concat(C.map(function(c){ return c.setor; })).forEach(function(s){ if(!s) return; var k=_chave(s); if(vis[k]) return; vis[k]=1; linhas.push({setor:s,nome:s,n:cont[k]||0}); });
+  _respUI=linhas.map(function(l){ return l.setor; });
+  function opts(chave,sel,autoTxt){
+    var h='<option value="">'+esc(autoTxt)+'</option>', noSet=C.filter(function(c){ return _chave(c.setor)===chave; }), fora=C.filter(function(c){ return _chave(c.setor)!==chave; });
+    function o(c){ return '<option value="'+c.id+'"'+(c.id===sel?' selected':'')+'>'+esc(c.nome)+' · '+esc(c.cargo||'—')+'</option>'; }
+    if(noSet.length&&chave!==RESP_GERAL) h+='<optgroup label="Do setor">'+noSet.map(o).join('')+'</optgroup><optgroup label="Outros">'+fora.map(o).join('')+'</optgroup>';
+    else h+=C.map(o).join('');
+    return h;
+  }
+  var rows=linhas.map(function(l,i){
+    var chave=_chave(l.setor), r=respEfetivo(l.setor), p=r.principal, s=r.substituto;
+    var auto=r.sugestao?('Automático: '+r.sugestao.nome):(chave===RESP_GERAL?'Automático (sem sugestão)':'Automático: Gerência geral');
+    var st;
+    if(p&&r.efetivo&&r.efetivo.id===p.id) st='<span class="badge b-gn">Definido</span>';
+    else if(p&&r.efetivo) st='<span class="badge b-or">Substituto em exercício: '+esc(r.efetivo.nome)+'</span>';
+    else if(!r.efetivo) st='<span class="badge b-rd">Sem responsável</span>';
+    else st='<span class="badge b-gy">Automático: '+esc(r.efetivo.nome)+'</span>';
+    var dis=adm?'':' disabled';
+    return '<tr'+(chave===RESP_GERAL?' class="resp-g"':'')+'><td><b>'+esc(l.nome)+'</b>'+(chave===RESP_GERAL?'<br><small class="tmut">Responde pelo setor Gerência e está acima dos demais responsáveis</small>':'')+'</td><td>'+l.n+'</td>'+
+      '<td><select data-i="'+i+'" data-papel="principal" onchange="respEdit(this)"'+dis+'>'+opts(chave,p?p.id:'',auto)+'</select></td>'+
+      '<td><select data-i="'+i+'" data-papel="substituto" onchange="respEdit(this)"'+dis+'>'+opts(chave,s?s.id:'','Nenhum')+'</select></td>'+
+      '<td>'+st+'</td></tr>';
+  }).join('');
+  el.innerHTML='<table class="resp-t"><thead><tr><th>Setor</th><th>Ativos</th><th>Responsável</th><th>Substituto</th><th>Situação</th></tr></thead><tbody>'+rows+'</tbody></table>'+(adm?'':'<div class="tsm tmut" style="margin-top:8px">Só Administradores podem alterar o responsável.</div>');
+}
+function respEdit(el){
+  if(!ehAdminDP()){ toast('Só Administradores podem alterar.',true); renderCfgResp(); return; }
+  var setor=_respUI[parseInt(el.dataset.i)]; respSet(setor,el.dataset.papel,el.value);
+  renderCfgResp(); toast('Responsável atualizado.');
+}
+function respSalvarSugestoes(){
+  if(!ehAdminDP()){ toast('Só Administradores podem alterar.',true); return; }
+  var n=0;
+  _respUI.forEach(function(setor){ if(respGet(_chave(setor),'principal')) return; var g=respSugestao(setor); if(g){ respSet(setor,'principal',g.id); n++; } });
+  renderCfgResp(); toast(n?(n+' setor(es) com responsável definido.'):'Nada a salvar: todos já têm responsável ou ficam em Automático.');
+}
+
+/* ---- Configurações: cargos em uso sem nível na hierarquia ---- */
+var _hierPend=[];
+function _nivSug(c){ var k=normCargo(c); return k.indexOf('gerente')>-1?1:/supervisor|chef|governanta|coordenador|maitre/.test(k)?2:3; }
+function renderCfgHierPend(){
+  var el=document.getElementById('cfg-hier-pend'); if(!el) return;
+  if(!ehAdminDP()){ el.innerHTML=''; return; }
+  var vis={}; _hierPend=[];
+  gD('colabs').filter(function(c){ return c.status!=='desligado'&&c.cargo; }).forEach(function(c){
+    var k=normCargo(c.cargo); if(hierCargo(c.cargo)||vis[k]) return; vis[k]=1; _hierPend.push({cargo:c.cargo,setor:c.setor||''});
+  });
+  if(!_hierPend.length){ el.innerHTML=''; return; }
+  el.innerHTML='<div style="border:1px solid var(--border);border-left:3px solid var(--orange);border-radius:var(--radius);padding:10px 12px;background:var(--surface2)"><b style="font-size:12px">Cargos em uso sem nível na hierarquia</b><div class="tsm tmut" style="margin:2px 0 8px">Sem nível, o cargo fica fora do organograma e não entra na ordem de liderança. Informe o nível (1 = topo do setor) e clique em Definir.</div>'+
+    _hierPend.map(function(h,i){ return '<div style="display:flex;align-items:center;gap:8px;padding:4px 0;flex-wrap:wrap"><span style="flex:1;min-width:200px">'+esc(h.cargo)+' <small class="tmut">· '+esc(h.setor||'—')+'</small></span><input type="number" min="1" max="9" value="'+_nivSug(h.cargo)+'" id="hp-n-'+i+'" style="width:60px;padding:3px 6px"><button class="btn btn-p btn-sm" onclick="hierPendAdd('+i+')">Definir</button></div>'; }).join('')+'</div>';
+}
+async function hierPendAdd(i){
+  var h=_hierPend[i]; if(!h) return;
+  var nivel=parseInt(document.getElementById('hp-n-'+i).value)||3;
+  var novo={id:uid(),cargo:h.cargo,setor:h.setor,nivel:nivel,grupo:null};
+  try{
+    var r=await supa.from('dp_hierarquia').insert([novo]); if(r.error) throw r.error;
+    hierarquiaLista.push(novo); reconstruirHierarquiaAtiva(); renderCfgHierarquia(); renderCfgHierPend(); toast('Nível definido.');
+  }catch(e){ toast('Erro ao salvar: '+(e.message||e),true); }
+}
+
 function _dgAtivos(){ return gD('colabs').filter(function(c){ return c.status!=='desligado'&&(docAplica('uniforme',c)||docAplica('cracha',c)||docAplica('epi',c)); }).sort(function(a,b){ return (a.setor||'').localeCompare(b.setor||'')||a.nome.localeCompare(b.nome); }); }
 function abrirDocsGer(idsPre,tiposPre,setorPre){
   var todos=_dgAtivos();
@@ -5311,10 +5514,14 @@ function avaliadoresDe(c){
     var mesmo=ab?normCargo(x.setor).indexOf('a&b')===0:normCargo(x.setor)===normCargo(c.setor);
     if(!mesmo) return false;
     var nv=nivelCargo(x.cargo);
-    return (nv<meu&&nv!==99)||(x.lider==='sim'&&nv<=meu);
+    return (nv<meu&&nv!==99)||(x.lider==='sim'&&c.lider!=='sim'&&nv<=meu);
   });
   function chave(x){ var nv=nivelCargo(x.cargo); return nv===2?0:nv===1?1:2+Math.abs(meu-nv); }
-  return cand.sort(function(a,b){ return chave(a)-chave(b)||a.nome.localeCompare(b.nome); });
+  cand.sort(function(a,b){ return chave(a)-chave(b)||a.nome.localeCompare(b.nome); });
+  // o responsável do setor vem primeiro (e o substituto logo depois)
+  var pri=[], g=gestorColabDe(c); if(g) pri.push(g);
+  var sub=respEfetivo(c.setor).substituto; if(sub&&sub.id!==c.id&&sub.status!=='desligado'&&!pri.some(function(p){ return p.id===sub.id; })) pri.push(sub);
+  return pri.concat(cand.filter(function(x){ return !pri.some(function(p){ return p.id===x.id; }); }));
 }
 function abrirAvalExp(colabId,tipoPre){
   var C=gD('colabs').filter(function(c){ return c.status!=='desligado'&&c.adm; }).sort(function(a,b){ return (b.contrato==='experiencia')-(a.contrato==='experiencia')||a.nome.localeCompare(b.nome); });
@@ -5475,6 +5682,7 @@ function histDescFmt(h){
 }
 // Quem tem afastamento ativo que já começou fica com status "afastado".
 function afastSync(){
+  afastMotCarregar();
   var hj=hoje(), C=gD('colabs'), ids=[];
   afastLista().filter(function(a){ return a.st==='ativo'&&a.ini&&a.ini<=hj; }).forEach(function(a){
     var c=C.find(function(x){ return x.id===a.colabId; });
@@ -5499,6 +5707,7 @@ function afastSit(a){
   return {k:'afastado',b:'b-bl',t:'Em afastamento'};
 }
 function abrirAfast(colabId){
+  afastMotCarregar();
   var C=gD('colabs').filter(function(c){ return c.status!=='desligado'; }).sort(function(a,b){ return a.nome.localeCompare(b.nome); });
   document.getElementById('af-colab').innerHTML=C.map(function(c){ return '<option value="'+c.id+'">'+esc(c.nome)+' · '+esc(c.cargo||'—')+' · '+esc(c.setor||'—')+'</option>'; }).join('');
   if(colabId) document.getElementById('af-colab').value=colabId;
@@ -5557,10 +5766,11 @@ function afastExcluir(id){
   },'Excluir');
 }
 function renderAfastamentos(){
+  afastMotCarregar();
   var sEl=document.getElementById('af-setor-f'); if(!sEl) return;
   if(sEl.options.length<=1) gSetores().forEach(function(s){ var o=document.createElement('option'); o.value=s; o.textContent=s; sEl.appendChild(o); });
   var mEl=document.getElementById('af-mot-f');
-  if(mEl.options.length<=1) Object.keys(AFAST_MOT).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=AFAST_MOT[k]; mEl.appendChild(o); });
+  if(mEl.options.length-1!==Object.keys(AFAST_MOT).length){ while(mEl.options.length>1) mEl.remove(1); Object.keys(AFAST_MOT).forEach(function(k){ var o=document.createElement('option'); o.value=k; o.textContent=AFAST_MOT[k]; mEl.appendChild(o); }); }
   var q=_nrmBusca(document.getElementById('af-q').value), sf=sEl.value, mf=mEl.value, sit=document.getElementById('af-sit-f').value;
   var C=gD('colabs'), hj=hoje();
   var todos=afastLista().map(function(a){ return {a:a,c:C.find(function(x){ return x.id===a.colabId; }),s:afastSit(a)}; }).filter(function(x){ return x.c; });
@@ -5605,9 +5815,10 @@ function renderAfastamentos(){
   }).join('')||'<tr><td colspan="7" style="text-align:center;padding:24px;color:var(--text3)">Nenhum afastamento neste filtro</td></tr>';
 }
 function renderDashRetornos(){
+  afastMotCarregar();
   var el=document.getElementById('dash-retornos'); if(!el) return;
   var C=gD('colabs'), hj=hoje();
-  var L=afastLista().filter(function(a){ return a.st==='ativo'&&a.fim&&diasAte(a.fim)<=7; }).map(function(a){ return {a:a,c:C.find(function(x){ return x.id===a.colabId; }),s:afastSit(a)}; }).filter(function(x){ return x.c; })
+  var L=afastLista().filter(function(a){ return a.st==='ativo'&&a.fim&&diasAte(a.fim)<=_afastDias(); }).map(function(a){ return {a:a,c:C.find(function(x){ return x.id===a.colabId; }),s:afastSit(a)}; }).filter(function(x){ return x.c; })
     .sort(function(x,y){ return x.a.fim.localeCompare(y.a.fim); });
   el.innerHTML=L.map(function(x){
     var cor=x.s.k==='atrasado'?'var(--red)':x.s.k==='hoje'?'var(--orange)':'var(--verde)';
@@ -5615,7 +5826,7 @@ function renderDashRetornos(){
     var btns='<button class="btn btn-p btn-sm" onclick="afastRetorno(\''+x.a.id+'\')">Retornou</button><button class="btn btn-s btn-sm" onclick="afastNaoRetornou(\''+x.a.id+'\')">Não retornou</button>';
     if(x.s.k==='atrasado') btns+='<button class="btn btn-d btn-sm" onclick="abrirDesligamento(\''+x.c.id+'\')">Desligar</button>';
     return '<div style="display:flex;align-items:center;gap:10px;padding:8px 11px;background:var(--surface2);border:1px solid var(--border);border-left:3px solid '+cor+';border-radius:var(--radius);flex-wrap:wrap"><div style="flex:1;min-width:190px"><div style="font-size:13px;font-weight:500">'+esc(x.c.nome)+'</div><div class="tsm tmut">'+esc(x.c.cargo||'—')+' · '+esc(x.c.setor||'—')+' · '+esc(AFAST_MOT[x.a.motivo]||x.a.motivo)+'</div><div class="tsm" style="color:'+cor+'">'+txt+'</div></div><div style="display:flex;gap:6px;flex-wrap:wrap">'+btns+'</div></div>';
-  }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhum retorno de afastamento previsto para os próximos 7 dias</div>';
+  }).join('')||'<div class="tsm tmut" style="padding:8px 0">Nenhum retorno de afastamento previsto para os próximos '+_afastDias()+' dias</div>';
 }
 
 /* ===== CALENDÁRIO (aniversários + datas de endomarketing) ===== */
